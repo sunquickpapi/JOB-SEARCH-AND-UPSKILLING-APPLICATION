@@ -1,0 +1,366 @@
+/**
+ * High Contrast Mode Styles for Visual Accessibility
+ * WCAG AAA Compliant - Enhanced visibility for visually impaired users
+ */
+
+/* High Contrast Mode Base Styles */
+.accessibility-high-contrast {
+    /* Increase base font size */
+    font-size: 18px !important;
+    line-height: 1.8 !important;
+}
+
+/* Enhanced Text Contrast */
+.accessibility-high-contrast,
+.accessibility-high-contrast * {
+    color: #000000 !important;
+    background-color: #FFFFFF !important;
+}
+
+/* Headers - High Contrast */
+.accessibility-high-contrast h1,
+.accessibility-high-contrast h2,
+.accessibility-high-contrast h3,
+.accessibility-high-contrast h4,
+.accessibility-high-contrast h5,
+.accessibility-high-contrast h6 {
+    color: #000000 !important;
+    font-weight: 900 !important;
+    border-bottom: 3px solid #000000 !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 16px !important;
+}
+
+/* Links - High Contrast with Underline */
+.accessibility-high-contrast a {
+    color: #0000EE !important;
+    text-decoration: underline !important;
+    text-decoration-thickness: 2px !important;
+    font-weight: 700 !important;
+}
+
+.accessibility-high-contrast a:hover,
+.accessibility-high-contrast a:focus {
+    color: #0000CC !important;
+    background-color: #FFFF00 !important;
+    outline: 4px solid #000000 !important;
+    outline-offset: 2px !important;
+}
+
+.accessibility-high-contrast a:visited {
+    color: #551A8B !important;
+}
+
+/* Buttons - High Contrast */
+.accessibility-high-contrast button,
+.accessibility-high-contrast .btn,
+.accessibility-high-contrast [role="button"] {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    border: 3px solid #000000 !important;
+    font-weight: 700 !important;
+    font-size: 18px !important;
+    padding: 14px 20px !important;
+    min-height: 48px !important;
+    cursor: pointer !important;
+}
+
+.accessibility-high-contrast button:hover,
+.accessibility-high-contrast button:focus,
+.accessibility-high-contrast .btn:hover,
+.accessibility-high-contrast .btn:focus {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    border: 4px solid #000000 !important;
+    outline: 4px solid #FFD700 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.5) !important;
+}
+
+/* Primary/Accent Buttons */
+.accessibility-high-contrast button.bg-app-blue,
+.accessibility-high-contrast button.bg-app-accent,
+.accessibility-high-contrast .bg-app-blue,
+.accessibility-high-contrast .bg-app-accent {
+    background-color: #000000 !important;
+    color: #FFFF00 !important;
+    border: 3px solid #FFFF00 !important;
+}
+
+/* Input Fields - High Contrast */
+.accessibility-high-contrast input,
+.accessibility-high-contrast textarea,
+.accessibility-high-contrast select {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    border: 3px solid #000000 !important;
+    font-size: 18px !important;
+    padding: 12px !important;
+    min-height: 48px !important;
+}
+
+.accessibility-high-contrast input:focus,
+.accessibility-high-contrast textarea:focus,
+.accessibility-high-contrast select:focus {
+    outline: 4px solid #FFD700 !important;
+    outline-offset: 2px !important;
+    border-color: #000000 !important;
+    box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.5) !important;
+}
+
+.accessibility-high-contrast input::placeholder,
+.accessibility-high-contrast textarea::placeholder {
+    color: #666666 !important;
+    font-weight: 600 !important;
+}
+
+/* Cards - High Contrast */
+.accessibility-high-contrast .job-card,
+.accessibility-high-contrast .course-card,
+.accessibility-high-contrast .card,
+.accessibility-high-contrast [class*="card"] {
+    background-color: #FFFFFF !important;
+    border: 4px solid #000000 !important;
+    box-shadow: 6px 6px 0 #000000 !important;
+    margin-bottom: 20px !important;
+}
+
+.accessibility-high-contrast .job-card:hover,
+.accessibility-high-contrast .job-card:focus,
+.accessibility-high-contrast .course-card:hover,
+.accessibility-high-contrast .course-card:focus {
+    border: 4px solid #FFD700 !important;
+    box-shadow: 8px 8px 0 #000000 !important;
+    outline: 4px solid #FFD700 !important;
+    outline-offset: 2px !important;
+}
+
+/* Navigation - High Contrast */
+.accessibility-high-contrast nav,
+.accessibility-high-contrast header,
+.accessibility-high-contrast footer {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    border: 3px solid #FFFFFF !important;
+}
+
+.accessibility-high-contrast nav a,
+.accessibility-high-contrast header a,
+.accessibility-high-contrast footer a {
+    color: #FFFFFF !important;
+    background-color: transparent !important;
+}
+
+.accessibility-high-contrast nav a:hover,
+.accessibility-high-contrast nav a:focus,
+.accessibility-high-contrast header a:hover,
+.accessibility-high-contrast header a:focus,
+.accessibility-high-contrast footer a:hover,
+.accessibility-high-contrast footer a:focus {
+    background-color: #FFFF00 !important;
+    color: #000000 !important;
+}
+
+/* Icons - High Contrast */
+.accessibility-high-contrast [data-lucide],
+.accessibility-high-contrast svg,
+.accessibility-high-contrast i {
+    stroke: currentColor !important;
+    stroke-width: 4 !important;
+    filter: contrast(2) !important;
+}
+
+/* Tags/Badges - High Contrast */
+.accessibility-high-contrast .badge,
+.accessibility-high-contrast .tag,
+.accessibility-high-contrast [class*="tag"],
+.accessibility-high-contrast [class*="badge"] {
+    background-color: #FFFF00 !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+    font-weight: 700 !important;
+    padding: 6px 12px !important;
+}
+
+/* Modals - High Contrast */
+.accessibility-high-contrast .modal,
+.accessibility-high-contrast [role="dialog"] {
+    background-color: #FFFFFF !important;
+    border: 5px solid #000000 !important;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Dividers - High Contrast */
+.accessibility-high-contrast hr,
+.accessibility-high-contrast .divider {
+    border-color: #000000 !important;
+    border-width: 3px !important;
+    background-color: #000000 !important;
+    height: 3px !important;
+}
+
+/* Tables - High Contrast */
+.accessibility-high-contrast table {
+    border: 3px solid #000000 !important;
+}
+
+.accessibility-high-contrast th,
+.accessibility-high-contrast td {
+    border: 2px solid #000000 !important;
+    padding: 12px !important;
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+}
+
+.accessibility-high-contrast th {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    font-weight: 900 !important;
+}
+
+/* Focus Indicators - Enhanced */
+.accessibility-high-contrast *:focus {
+    outline: 4px solid #FFD700 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.5) !important;
+}
+
+/* Disabled Elements - High Contrast */
+.accessibility-high-contrast button:disabled,
+.accessibility-high-contrast input:disabled,
+.accessibility-high-contrast select:disabled,
+.accessibility-high-contrast [disabled] {
+    background-color: #CCCCCC !important;
+    color: #666666 !important;
+    border: 3px solid #666666 !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+}
+
+/* Error States - High Contrast */
+.accessibility-high-contrast .error,
+.accessibility-high-contrast [class*="error"],
+.accessibility-high-contrast .invalid {
+    background-color: #FFCCCC !important;
+    color: #CC0000 !important;
+    border: 3px solid #CC0000 !important;
+    font-weight: 700 !important;
+}
+
+/* Success States - High Contrast */
+.accessibility-high-contrast .success,
+.accessibility-high-contrast [class*="success"],
+.accessibility-high-contrast .valid {
+    background-color: #CCFFCC !important;
+    color: #006600 !important;
+    border: 3px solid #006600 !important;
+    font-weight: 700 !important;
+}
+
+/* Warning States - High Contrast */
+.accessibility-high-contrast .warning,
+.accessibility-high-contrast [class*="warning"] {
+    background-color: #FFFFCC !important;
+    color: #996600 !important;
+    border: 3px solid #996600 !important;
+    font-weight: 700 !important;
+}
+
+/* Remove Background Images */
+.accessibility-high-contrast * {
+    background-image: none !important;
+}
+
+/* Ensure Text is Always Visible */
+.accessibility-high-contrast * {
+    text-shadow: none !important;
+    -webkit-text-fill-color: initial !important;
+}
+
+/* Scrollbars - High Contrast */
+.accessibility-high-contrast ::-webkit-scrollbar {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+.accessibility-high-contrast ::-webkit-scrollbar-track {
+    background-color: #FFFFFF !important;
+    border: 2px solid #000000 !important;
+}
+
+.accessibility-high-contrast ::-webkit-scrollbar-thumb {
+    background-color: #000000 !important;
+    border: 2px solid #FFFFFF !important;
+}
+
+.accessibility-high-contrast ::-webkit-scrollbar-thumb:hover {
+    background-color: #333333 !important;
+}
+
+/* Checkbox and Radio - High Contrast */
+.accessibility-high-contrast input[type="checkbox"],
+.accessibility-high-contrast input[type="radio"] {
+    width: 24px !important;
+    height: 24px !important;
+    border: 3px solid #000000 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-color: #FFFFFF !important;
+}
+
+.accessibility-high-contrast input[type="checkbox"]:checked,
+.accessibility-high-contrast input[type="radio"]:checked {
+    background-color: #000000 !important;
+    position: relative !important;
+}
+
+.accessibility-high-contrast input[type="checkbox"]:checked::after {
+    content: "✓" !important;
+    position: absolute !important;
+    color: #FFFFFF !important;
+    font-size: 18px !important;
+    font-weight: 900 !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+.accessibility-high-contrast input[type="radio"]:checked::after {
+    content: "" !important;
+    position: absolute !important;
+    width: 12px !important;
+    height: 12px !important;
+    background-color: #FFFFFF !important;
+    border-radius: 50% !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+/* Loading Indicators - High Contrast */
+.accessibility-high-contrast .spinner,
+.accessibility-high-contrast .loader,
+.accessibility-high-contrast [class*="loading"] {
+    border: 4px solid #000000 !important;
+    border-top-color: #FFFF00 !important;
+}
+
+/* Tooltips - High Contrast */
+.accessibility-high-contrast .tooltip,
+.accessibility-high-contrast [role="tooltip"] {
+    background-color: #000000 !important;
+    color: #FFFF00 !important;
+    border: 3px solid #FFFF00 !important;
+    font-weight: 700 !important;
+    font-size: 16px !important;
+    padding: 12px !important;
+}
+
+/* Screen Reader Only Content - Keep Hidden */
+.accessibility-high-contrast .sr-only {
+    position: absolute !important;
+    left: -10000px !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+}

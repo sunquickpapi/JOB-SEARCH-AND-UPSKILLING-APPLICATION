@@ -1,0 +1,201 @@
+<!-- START STATUS MODAL (Success/Error) -->
+<div id="statusModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+    aria-modal="true" aria-labelledby="statusTitle">
+    <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm modal-content">
+        <div class="flex justify-center mb-4" id="statusIconContainer">
+            <i data-lucide="check-circle" class="w-12 h-12 text-app-success stroke-[1.5]"></i>
+        </div>
+        <h2 id="statusTitle" class="text-xl font-bold text-center mb-2 text-app-text">Success!</h2>
+        <p id="statusMessage" class="text-sm text-app-subtext text-center mb-6">Operation completed successfully.</p>
+        <button onclick="closeStatusModal()"
+            class="w-full bg-app-blue text-white font-bold py-3 rounded-xl hover:bg-app-blue/90 transition">
+            OK
+        </button>
+    </div>
+</div>
+<!-- END STATUS MODAL -->
+
+<!-- START EDIT PROFILE MODAL -->
+<div id="editProfileModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+    aria-modal="true" aria-labelledby="editProfileTitle">
+    <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+        <h2 id="editProfileTitle" class="text-xl font-bold text-app-text mb-4">Edit Profile</h2>
+        <form id="editProfileForm" class="space-y-4">
+            <div>
+                <label for="editName" class="block text-sm font-medium text-app-text mb-1">Full Name</label>
+                <input type="text" id="editName"
+                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                    required>
+            </div>
+
+            <div>
+                <label for="editEmail" class="block text-sm font-medium text-app-text mb-1">Email</label>
+                <input type="email" id="editEmail"
+                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                    required>
+            </div>
+
+            <div>
+                <label for="editPhone" class="block text-sm font-medium text-app-text mb-1">Phone</label>
+                <input type="tel" id="editPhone"
+                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                    required>
+            </div>
+
+            <div>
+                <label for="editLocation" class="block text-sm font-medium text-app-text mb-1">Location</label>
+                <input type="text" id="editLocation"
+                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                    required>
+            </div>
+
+            <div class="pt-4 space-y-2">
+                <button type="submit"
+                    class="w-full bg-app-accent text-white font-bold py-3 rounded-xl hover:bg-app-accent/90 transition">
+                    Save Changes
+                </button>
+                <button type="button" onclick="closeEditModal()"
+                    class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- END EDIT PROFILE MODAL -->
+
+<!-- START APPLICATION LETTER MODAL -->
+<div id="letterModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+    aria-modal="true" aria-labelledby="letterTitle">
+    <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+    <div
+        class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-2xl modal-content max-h-[90%] overflow-y-auto">
+        <h2 id="letterTitle" class="text-xl font-bold text-app-text mb-4">My Application Letter</h2>
+
+        <div class="mb-4">
+            <label for="letterSelect" class="block text-sm font-medium text-app-text mb-2">Select Letter:</label>
+            <select id="letterSelect" onchange="loadSelectedLetter()"
+                class="w-full p-2 border border-gray-300 rounded-lg">
+                <!-- Options will be populated by JavaScript -->
+            </select>
+        </div>
+
+        <div class="pdf-viewer mb-4">
+            <div class="p-6 text-center max-w-lg">
+                <i data-lucide="file-text" class="w-16 h-16 text-app-blue mx-auto mb-4"></i>
+                <h3 class="text-lg font-bold text-app-text mb-2" id="letterDisplayTitle">Application Letter</h3>
+                <p class="text-sm text-app-subtext" id="letterDisplayContent">
+                    Your application letter content will appear here...
+                </p>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <button onclick="addNewLetter()"
+                class="w-full bg-app-success text-white font-bold py-3 rounded-xl hover:bg-app-success/90 transition">
+                <i data-lucide="plus" class="w-5 h-5 inline mr-2"></i> Add New Letter
+            </button>
+            <button onclick="deleteLetter()"
+                class="w-full bg-app-error text-white font-bold py-3 rounded-xl hover:bg-app-error/90 transition">
+                <i data-lucide="trash-2" class="w-5 h-5 inline mr-2"></i> Delete Current Letter
+            </button>
+            <button onclick="closeLetterModal()"
+                class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+<!-- END APPLICATION LETTER MODAL -->
+
+<!-- START DISABILITY PROFILE MODAL -->
+<div id="disabilityProfileModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+    aria-modal="true" aria-labelledby="disabilityModalTitle">
+    <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+        <h2 id="disabilityModalTitle" class="text-xl font-bold text-app-blue mb-4">Your Disability Profile</h2>
+        <p class="text-sm text-app-subtext mb-4">Select your disability categories to personalize your job search
+            experience.</p>
+
+        <form id="disabilityForm" class="space-y-3 pb-4 border-b border-gray-200">
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" id="mobility" name="disabilityType" value="mobility"
+                    class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                <label for="mobility" class="text-app-text font-medium">Mobility Impairment</label>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" id="hearing" name="disabilityType" value="hearing"
+                    class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                <label for="hearing" class="text-app-text font-medium">Hearing Impairment</label>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" id="visual" name="disabilityType" value="visual"
+                    class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                <label for="visual" class="text-app-text font-medium">Visual Impairment</label>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" id="cognitive" name="disabilityType" value="cognitive"
+                    class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                <label for="cognitive" class="text-app-text font-medium">Neurodivergence/Cognitive</label>
+            </div>
+        </form>
+
+        <button onclick="saveDisabilityProfile()"
+            class="w-full bg-app-accent text-white font-bold py-3 rounded-xl mt-4 hover:bg-app-accent/90 transition">
+            Save Profile
+        </button>
+        <button onclick="closeDisabilityModal()"
+            class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl mt-2 hover:bg-gray-300 transition">
+            Cancel
+        </button>
+    </div>
+</div>
+<!-- END DISABILITY PROFILE MODAL -->
+
+<!-- START FEEDBACK MODAL -->
+<div id="feedbackModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+    aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+        <h2 id="feedbackTitle" class="text-xl font-bold text-app-text mb-4">Send Us Feedback</h2>
+        <p class="text-sm text-app-subtext mb-4">Help us improve JobSeek! Share your thoughts, report bugs, or
+            suggest new features.</p>
+
+        <form id="feedbackForm" class="space-y-4">
+            <div>
+                <label for="feedbackType" class="block text-sm font-medium text-app-text mb-1">Feedback Type</label>
+                <select id="feedbackType"
+                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue">
+                    <option value="bug">Bug Report</option>
+                    <option value="feature">Feature Request</option>
+                    <option value="general">General Feedback</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="feedbackMessage" class="block text-sm font-medium text-app-text mb-1">Your
+                    Feedback</label>
+                <textarea id="feedbackMessage" rows="5"
+                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                    placeholder="Tell us what's on your mind..." required></textarea>
+            </div>
+
+            <div class="space-y-2">
+                <button type="submit"
+                    class="w-full bg-app-success text-white font-bold py-3 rounded-xl hover:bg-app-success/90 transition">
+                    Submit Feedback
+                </button>
+                <button type="button" onclick="closeFeedbackModal()"
+                    class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- END FEEDBACK MODAL -->

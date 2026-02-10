@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details - JobSeek</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#2563EB', // A deep blue for the main color
+                        'app-light-gray': '#F5F7FA', // The light background color
+                        'app-text': '#1F2937', // Dark text
+                        'app-subtext': '#6B7280', // Gray subtitle text
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Load Accessibility Module -->
+    <link rel="stylesheet" href="accessibility-highcontrast.css">
+    <script src="accessibility.js"></script>
+    <style>
+        /* Custom scrollbar style to match clean UI */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 10px;
+        }
+
+        /* --- CRITICAL CHANGE FOR PHONE FORMAT DEFAULT --- */
+        /* Use flexbox to center the content in the viewport */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Center horizontally */
+            justify-content: center;
+            /* Center vertically */
+            min-height: 100vh;
+            /* Ensure full viewport height */
+            background-color: #E5E7EB;
+            /* Background for the 'desktop' area */
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            /* Remove default body padding */
+            margin: 0;
+            /* Remove default body margin */
+        }
+
+        /* ----------------------------------------------- */
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Screen Wrapper (Simulates the phone frame/card) -->
+    <!-- The h-[95vh] class ensures it takes up most of the vertical screen space -->
+    <div class="max-w-md w-full bg-white shadow-2xl rounded-3xl overflow-hidden flex flex-col h-[95vh] md:h-[90vh]">
+
+        <!-- Header -->
+        <header class="p-4 flex justify-between items-center border-b border-gray-100 sticky top-0 bg-white z-10">
+            <button class="text-app-text p-2 rounded-full hover:bg-gray-50 transition" onclick="window.history.back()">
+                <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            </button>
+            <h1 class="text-lg font-semibold text-app-text">Job Details</h1>
+            <div class="w-10"></div> <!-- Spacer for alignment -->
+        </header>
+
+        <!-- ARIA Live Region for Screen Reader Announcements -->
+        <div id="ariaLiveRegion" role="status" aria-live="polite" aria-atomic="true" class="sr-only"
+            style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;"></div>
+
+        <!-- Main Scrollable Content Area -->
+        <main class="flex-grow overflow-y-auto custom-scrollbar p-5">
+
+            <!-- Company/Job Header -->
+            <div class="flex items-center space-x-4 mb-6">
+                <!-- Placeholder Icon for Company/App -->
+                <div class="w-14 h-14 bg-app-blue rounded-xl flex items-center justify-center shadow-lg">
+                    <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-app-text">Mid-level UX Designer</h2>
+                    <p class="text-sm text-app-subtext">Topaz · Full-Time · 12 H. ago</p>
+                </div>
+            </div>
+
+            <!-- Job Stats Grid -->
+            <div class="grid grid-cols-2 gap-3 mb-8">
+                <!-- Stat Card: Salary -->
+                <div class="bg-app-light-gray p-4 rounded-xl">
+                    <p class="text-xs font-medium text-app-subtext mb-1 uppercase">Salary Range</p>
+                    <p class="text-base font-semibold text-app-text">
+                        $5000 - $8000<span class="text-app-subtext font-normal text-sm">/Yearly</span>
+                    </p>
+                </div>
+                <!-- Stat Card: Job Type -->
+                <div class="bg-app-light-gray p-4 rounded-xl">
+                    <p class="text-xs font-medium text-app-subtext mb-1 uppercase">Job Pattern</p>
+                    <p class="text-base font-semibold text-app-text">
+                        Contractual
+                    </p>
+                </div>
+                <!-- Stat Card: Apply Before -->
+                <div class="bg-app-light-gray p-4 rounded-xl">
+                    <p class="text-xs font-medium text-app-subtext mb-1 uppercase">Apply Before</p>
+                    <p class="text-base font-semibold text-app-text">
+                        12 July 2028
+                    </p>
+                </div>
+                <!-- Stat Card: Location -->
+                <div class="bg-app-light-gray p-4 rounded-xl">
+                    <p class="text-xs font-medium text-app-subtext mb-1 uppercase">Location</p>
+                    <p class="text-base font-semibold text-app-text">
+                        Work from Anywhere
+                    </p>
+                </div>
+            </div>
+
+            <!-- Job Description -->
+            <section class="mb-8">
+                <h3 class="text-lg font-bold text-app-text mb-3">JOB DESCRIPTION</h3>
+                <p class="text-app-subtext leading-relaxed text-sm">
+                    Can you bring product-centric, human-centered ideas to life? We make great things happen in
+                    partnership with our clients, designing and building digital experiences that drive business impact.
+                    You'll help us deliver user research, journey maps, experience perspectives, and simple solutions.
+                    How about you? We're looking for an experienced UX Designer to join our team.
+                </p>
+                <button class="text-app-blue text-sm font-semibold mt-2 hover:underline">
+                    See more
+                </button>
+            </section>
+
+            <!-- Roles and Responsibilities -->
+            <section class="mb-20">
+                <h3 class="text-lg font-bold text-app-text mb-3">ROLES AND RESPONSIBILITIES</h3>
+                <p class="text-app-subtext leading-relaxed text-sm mb-4">
+                    You'll collaborate closely with engineers and product managers, developing insight into user needs
+                    and translating them into elegant design solutions.
+                </p>
+                <ul class="list-disc pl-5 text-app-subtext space-y-2 text-sm">
+                    <li>Design and prototype user interfaces for mobile and web applications.</li>
+                    <li>Conduct user research and usability testing to inform design decisions.</li>
+                    <li>Maintain and evolve our design system to ensure consistency.</li>
+                    <li>Collaborate with cross-functional teams throughout the product lifecycle.</li>
+                    <li>Stay up-to-date with the latest UX/UI trends and technologies.</li>
+                </ul>
+            </section>
+
+        </main>
+
+        <!-- Sticky Footer with Action Button -->
+        <footer class="p-4 pt-6 bg-white border-t border-gray-100 sticky bottom-0 z-10">
+            <button onclick="showApplicationModal()"
+                class="w-full bg-app-blue text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-app-blue/50 transform transition duration-150 ease-in-out hover:bg-blue-700 active:scale-[0.98]">
+                APPLY NOW
+            </button>
+        </footer>
+
+    </div>
+
+    <!-- Application Confirmation Modal -->
+    <div id="applicationModal" class="hidden fixed inset-0 items-center justify-center z-50"
+        style="background-color: rgba(0, 0, 0, 0.5);">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm">
+            <div class="flex justify-center mb-4">
+                <i data-lucide="send" class="w-12 h-12 text-app-blue"></i>
+            </div>
+            <h2 class="text-xl font-bold text-center mb-2 text-app-text">Send Application?</h2>
+            <p class="text-sm text-app-subtext text-center mb-6">Would you like to send your default application for
+                this position?</p>
+
+            <div class="space-y-3">
+                <button onclick="confirmApplication()"
+                    class="w-full bg-app-blue text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition">
+                    Yes, Send Application
+                </button>
+                <button onclick="editApplication()"
+                    class="w-full bg-gray-200 text-app-text font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                    Edit Application
+                </button>
+                <button onclick="closeApplicationModal()"
+                    class="w-full bg-white border border-gray-300 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-50 transition">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+
+        // Load job data from localStorage
+        function loadJobDetails() {
+            const jobDataString = localStorage.getItem('selectedJob');
+
+            if (!jobDataString) {
+                // If no job data found, redirect back to main page
+                window.location.href = 'mainpage.html';
+                return;
+            }
+
+            const jobData = JSON.parse(jobDataString);
+
+            // Update job title and company
+            document.querySelector('main h2').textContent = jobData.title || 'Job Title';
+            document.querySelector('main p.text-sm').textContent = `${jobData.company || 'Company'} · ${jobData.jobType || 'Full-Time'} · Posted Recently`;
+
+            // Update salary
+            const salaryCard = document.querySelectorAll('.bg-app-light-gray')[0];
+            if (salaryCard) {
+                const salaryText = salaryCard.querySelector('.text-base');
+                salaryText.innerHTML = `${jobData.salary || '$0 - $0'}<span class="text-app-subtext font-normal text-sm">/Yearly</span>`;
+            }
+
+            // Update job type
+            const jobTypeCard = document.querySelectorAll('.bg-app-light-gray')[1];
+            if (jobTypeCard) {
+                jobTypeCard.querySelector('.text-base').textContent = jobData.jobType || 'Full-Time';
+            }
+
+            // Update location
+            const locationCard = document.querySelectorAll('.bg-app-light-gray')[3];
+            if (locationCard) {
+                locationCard.querySelector('.text-base').textContent = jobData.location || 'Location TBD';
+            }
+
+            // Update job description
+            const descriptionSection = document.querySelector('section p.text-app-subtext');
+            if (descriptionSection) {
+                descriptionSection.textContent = jobData.description || 'No description available.';
+            }
+
+            // Update responsibilities
+            const responsibilitiesList = document.querySelector('ul.list-disc');
+            if (responsibilitiesList && jobData.responsibilities) {
+                const responsibilities = jobData.responsibilities.split('|');
+                responsibilitiesList.innerHTML = responsibilities.map(resp =>
+                    `<li>${resp.trim()}</li>`
+                ).join('');
+            }
+        }
+
+        // Load job details when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            loadJobDetails();
+            loadBookmarkState();
+
+            // Announce job details for accessibility
+            if (window.accessibilityManager && window.accessibilityManager.isEnabled) {
+                const jobDataString = localStorage.getItem('selectedJob');
+                if (jobDataString) {
+                    const jobData = JSON.parse(jobDataString);
+                    setTimeout(() => {
+                        window.accessibilityManager.announce(
+                            `Job details loaded. ${jobData.title} at ${jobData.company}. ${jobData.jobType}. Salary ${jobData.salary}. Press Tab to navigate through details.`
+                        );
+                    }, 1000);
+                }
+            }
+        });
+
+        // --- Application Tracking Functions ---
+
+        // Initialize or get application count
+        function getApplicationCount() {
+            const count = localStorage.getItem('applicationsSent');
+            if (count === null) {
+                localStorage.setItem('applicationsSent', '7');
+                return 7;
+            }
+            return parseInt(count);
+        }
+
+        // Update application count
+        function incrementApplicationCount() {
+            const currentCount = getApplicationCount();
+            const newCount = currentCount + 1;
+            localStorage.setItem('applicationsSent', newCount.toString());
+            return newCount;
+        }
+
+        // Show application modal
+        function showApplicationModal() {
+            const modal = document.getElementById('applicationModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons(); // Refresh icons in modal
+        }
+
+        // Close application modal
+        function closeApplicationModal() {
+            const modal = document.getElementById('applicationModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Confirm and send application
+        function confirmApplication() {
+            // Get current job data
+            const jobDataString = localStorage.getItem('selectedJob');
+            if (jobDataString) {
+                const jobData = JSON.parse(jobDataString);
+
+                // Create application record
+                const application = {
+                    id: `app_${Date.now()}`,
+                    title: jobData.title,
+                    company: jobData.company,
+                    location: jobData.location,
+                    jobType: jobData.jobType,
+                    salary: jobData.salary,
+                    appliedDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                    status: 'Pending'
+                };
+
+                // Get existing applications and add new one
+                const applications = JSON.parse(localStorage.getItem('sentApplications') || '[]');
+                applications.unshift(application); // Add to beginning of array
+                localStorage.setItem('sentApplications', JSON.stringify(applications));
+
+                // Set count to match array length (instead of incrementing separately)
+                localStorage.setItem('applicationsSent', applications.length.toString());
+            }
+
+            // Close the modal
+            closeApplicationModal();
+
+            // Get the updated count for the success message
+            const newCount = localStorage.getItem('applicationsSent') || '0';
+
+            // Show success message
+            alert(`Application sent successfully! You have now sent ${newCount} applications.`);
+
+            // Redirect back to main page
+            setTimeout(() => {
+                window.location.href = 'mainpage.html';
+            }, 1000);
+        }
+
+        // Edit application (placeholder - could redirect to an edit page)
+        function editApplication() {
+            closeApplicationModal();
+            alert('Edit application feature coming soon! For now, please update your profile settings.');
+        }
+
+        // --- Bookmark Functions (Sync with mainpage.html) ---
+        function getSavedJobs() {
+            const saved = localStorage.getItem('savedJobs');
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        function setSavedJobs(jobs) {
+            localStorage.setItem('savedJobs', JSON.stringify(jobs));
+            localStorage.setItem('savedJobsCount', jobs.length.toString());
+
+            // Broadcast update to other pages via BroadcastChannel
+            try {
+                const channel = new BroadcastChannel('savedJobsChannel');
+                channel.postMessage({ type: 'savedJobsUpdate', count: jobs.length });
+                channel.close();
+            } catch (e) {
+                // BroadcastChannel not supported
+            }
+        }
+
+        function toggleJobDetailBookmark() {
+            const jobDataString = localStorage.getItem('selectedJob');
+            if (!jobDataString) return;
+
+            const jobData = JSON.parse(jobDataString);
+            const savedJobs = getSavedJobs();
+            const index = savedJobs.findIndex(j => j.id === jobData.id);
+            const button = document.getElementById('bookmarkBtn');
+            // Lucide replaces <i> with <svg>
+            const icon = button.querySelector('svg') || button.querySelector('i');
+
+            if (!icon) {
+                console.error('Bookmark icon not found');
+                return;
+            }
+
+            if (index > -1) {
+                // Remove bookmark
+                savedJobs.splice(index, 1);
+                icon.classList.remove('fill-app-blue');
+                icon.classList.add('text-gray-500');
+            } else {
+                // Add bookmark - ensure job has an id
+                if (!jobData.id) {
+                    // Generate id if not present
+                    jobData.id = 'job_' + Date.now();
+                }
+                const bookmarkData = {
+                    id: jobData.id,
+                    title: jobData.title,
+                    company: jobData.company,
+                    jobType: jobData.jobType,
+                    salary: jobData.salary,
+                    location: jobData.location,
+                    description: jobData.description,
+                    responsibilities: jobData.responsibilities,
+                    accommodations: jobData.accommodations || '',
+                    savedDate: new Date().toISOString()
+                };
+                savedJobs.push(bookmarkData);
+                icon.classList.add('fill-app-blue');
+                icon.classList.remove('text-gray-500');
+            }
+
+            setSavedJobs(savedJobs);
+        }
+
+        function loadBookmarkState() {
+            const jobDataString = localStorage.getItem('selectedJob');
+            if (!jobDataString) return;
+
+            const jobData = JSON.parse(jobDataString);
+            const savedJobs = getSavedJobs();
+            const isSaved = savedJobs.some(j => j.id === jobData.id);
+
+            if (isSaved) {
+                const button = document.getElementById('bookmarkBtn');
+                // Lucide replaces <i> with <svg>
+                const icon = button.querySelector('svg') || button.querySelector('i');
+                if (icon) {
+                    icon.classList.add('fill-app-blue');
+                    icon.classList.remove('text-gray-500');
+                }
+            }
+
+            // Refresh icons after changing classes
+            lucide.createIcons();
+        }
+    </script>
+
+</body>
+
+</html>

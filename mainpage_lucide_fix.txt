@@ -1,0 +1,7 @@
+        // ADD LUCIDE INITIALIZATION TO MAINPAGE
+        lucide.createIcons();
+
+    </script>
+
+</body>
+</html>

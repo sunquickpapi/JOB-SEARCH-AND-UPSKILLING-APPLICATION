@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search & Filter</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#0072B2',
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-accent': '#D55E00',
+                        'app-success': '#009E73',
+                        'app-tag': '#E1ECF4',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <!-- Load Accessibility Module -->
+    <link rel="stylesheet" href="accessibility-highcontrast.css">
+    <script src="accessibility.js"></script>
+    <style>
+        /* Responsive body layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Responsive container - adapts to all screen sizes */
+        .phone-frame {
+            width: 100%;
+            min-height: 100vh;
+            max-width: 100%;
+            background-color: #F5F7FA;
+        }
+
+        /* Tablet and up: constrain width for better readability */
+        @media (min-width: 768px) {
+            body {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .phone-frame {
+                max-width: 768px;
+                min-height: auto;
+                border-radius: 1.5rem;
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+
+        /* Desktop: wider layout */
+        @media (min-width: 1024px) {
+            .phone-frame {
+                max-width: 1200px;
+            }
+        }
+
+        .large-text {
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+
+        [data-lucide] {
+            stroke-width: 3;
+        }
+
+        #results-container {
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .job-card {
+            display: block;
+        }
+
+        .job-card.hidden {
+            display: none;
+        }
+
+        .filter-button.active {
+            background-color: var(--tw-colors-app-accent);
+            color: white;
+        }
+
+        /* --- Custom Dropdown Styles (For the new list implementation) --- */
+        .custom-dropdown-container {
+            position: relative;
+        }
+
+        .custom-dropdown-button {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.75rem;
+            background-color: white;
+            transition: border-color 0.15s;
+        }
+
+        .custom-dropdown-button:focus {
+            border-color: var(--tw-colors-app-blue);
+            box-shadow: 0 0 0 1px var(--tw-colors-app-blue);
+        }
+
+        .custom-dropdown-list {
+            position: absolute;
+            top: 100%;
+            /* Position below the button */
+            left: 0;
+            right: 0;
+            background-color: white;
+            border: 1px solid #D1D5DB;
+            border-top: none;
+            border-radius: 0 0 0.75rem 0.75rem;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 20;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #F5F7FA;
+            /* app-light-gray */
+        }
+
+        /* Search Suggestions Dropdown */
+        .search-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 30;
+            margin-top: 4px;
+        }
+
+        .search-dropdown.hidden {
+            display: none;
+        }
+
+        .search-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid #F3F4F6;
+        }
+
+        .search-section:last-child {
+            border-bottom: none;
+        }
+
+        .search-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1rem 0.5rem;
+        }
+
+        .search-section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .clear-history-btn {
+            font-size: 0.75rem;
+            color: #D55E00;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .clear-history-btn:hover {
+            color: #FF7A1F;
+        }
+
+        .search-history-item,
+        .suggestion-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .search-history-item:hover,
+        .suggestion-item:hover {
+            background-color: #F9FAFB;
+        }
+
+        .search-history-item i,
+        .suggestion-item i {
+            color: #9CA3AF;
+            flex-shrink: 0;
+        }
+
+        .search-history-text {
+            color: #1F2937;
+            font-size: 0.9375rem;
+            flex-grow: 1;
+        }
+
+        .suggestion-content {
+            flex-grow: 1;
+        }
+
+        .suggestion-title {
+            color: #1F2937;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            margin-bottom: 0.125rem;
+        }
+
+        .suggestion-company {
+            color: #6B7280;
+            font-size: 0.8125rem;
+        }
+
+        .empty-state {
+            padding: 2rem 1rem;
+            text-align: center;
+            color: #9CA3AF;
+            font-size: 0.875rem;
+        }
+
+        /* Make job card children non-clickable so clicks pass through to parent */
+        .job-card * {
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Screen Wrapper (Simulates the phone frame/card) -->
+    <div class="phone-frame bg-app-light-gray shadow-2xl rounded-3xl overflow-hidden flex flex-col relative"
+        id="searchFrame">
+
+        <!-- I. Top Navigation Bar -->
+        <header class="p-4 flex items-center justify-between bg-white shadow-sm sticky top-0 z-10" role="banner">
+            <!-- Back Button (Redirects to Dashboard) -->
+            <a aria-label="Go back to Dashboard" class="p-2 rounded-full hover:bg-gray-100 transition" tabindex="0">
+                <i data-lucide="briefcase-business" class="w-7 h-7 text-app-blue"></i>
+            </a>
+            <h1 class="text-xl font-bold text-app-text flex-grow text-center"> Job Search</h1>
+            <button aria-label="Filters" class="p-2 rounded-full hover:bg-gray-100 transition"
+                onclick="toggleFilters()">
+                <i data-lucide="filter" class="w-6 h-6 text-app-blue"></i>
+            </button>
+        </header>
+
+        <!-- ARIA Live Region for Screen Reader Announcements -->
+        <div id="ariaLiveRegion" role="status" aria-live="polite" aria-atomic="true" class="sr-only"
+            style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;"></div>
+
+        <!-- II. Search Input Area -->
+        <section class="p-4 bg-white border-b border-gray-100">
+            <div class="relative">
+                <input type="text" id="searchInput" onkeyup="liveSearch()" placeholder="Search job titles, skills..."
+                    class="w-full py-3 pl-12 pr-4 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue text-app-text large-text"
+                    aria-label="Job Search Input" tabindex="0">
+                <i data-lucide="search"
+                    class="w-6 h-6 text-app-subtext absolute left-3 top-1/2 transform -translate-y-1/2"
+                    aria-hidden="true"></i>
+
+                <!-- Search Suggestions Dropdown -->
+                <div id="searchDropdown" class="search-dropdown hidden">
+                    <!-- Search History Section -->
+                    <div id="searchHistorySection" class="search-section">
+                        <div class="search-section-header">
+                            <h3 class="search-section-title">Recent Searches</h3>
+                            <button class="clear-history-btn" onclick="clearSearchHistory()">Clear</button>
+                        </div>
+                        <div id="searchHistoryList">
+                            <!-- History items will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- You May Like Section -->
+                    <div id="suggestionsSection" class="search-section">
+                        <div class="search-section-header">
+                            <h3 class="search-section-title">You May Like</h3>
+                        </div>
+                        <div id="suggestionsList">
+                            <!-- Suggestion items will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- III. Advanced Filters Section (Restored 'hidden' class and cleaned up styling) -->
+        <section id="advancedFilters" class="p-4 bg-white border-b border-gray-200 hidden">
+            <h2 class="font-bold text-app-text mb-3 large-text">Refine Results</h2>
+            <div class="space-y-4">
+
+                <!-- Job Category Filter (CUSTOM DROPDOWN) -->
+                <div class="custom-dropdown-container" data-filter-name="category">
+                    <label for="categoryFilterButton" class="block text-sm font-medium text-app-subtext mb-1">Job
+                        Category</label>
+                    <button id="categoryFilterButton" onclick="toggleDropdown('categoryDropdown')"
+                        class="custom-dropdown-button large-text" aria-expanded="false">
+                        <span id="categorySelectedText">All Categories</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform" aria-hidden="true"></i>
+                    </button>
+                    <div id="categoryDropdown" class="custom-dropdown-list hidden">
+                        <div class="dropdown-item" data-value="">All Categories</div>
+                        <div class="dropdown-item" data-value="tech">Technology & IT</div>
+                        <div class="dropdown-item" data-value="admin">Administrative & Clerical</div>
+                        <div class="dropdown-item" data-value="support">Customer Support</div>
+                        <div class="dropdown-item" data-value="creative">Design & Creative</div>
+                    </div>
+                </div>
+
+                <!-- Accommodation/Disability Filter (CUSTOM DROPDOWN) -->
+                <div class="custom-dropdown-container" data-filter-name="accommodation">
+                    <label for="accommodationFilterButton"
+                        class="block text-sm font-medium text-app-subtext mb-1">Accommodation Needs</label>
+                    <button id="accommodationFilterButton" onclick="toggleDropdown('accommodationDropdown')"
+                        class="custom-dropdown-button large-text" aria-expanded="false">
+                        <span id="accommodationSelectedText">Any Accommodation</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform" aria-hidden="true"></i>
+                    </button>
+                    <div id="accommodationDropdown" class="custom-dropdown-list hidden">
+                        <div class="dropdown-item" data-value="">Any Accommodation</div>
+                        <div class="dropdown-item" data-value="remote">Remote Only</div>
+                        <div class="dropdown-item" data-value="wheelchair">Wheelchair Access</div>
+                        <div class="dropdown-item" data-value="screen_reader">Screen Reader Support</div>
+                        <div class="dropdown-item" data-value="captions">Captioned Meetings</div>
+                    </div>
+                </div>
+
+                <!-- Job Type / Schedule Filter (Functional Buttons) -->
+                <div>
+                    <label class="block text-sm font-medium text-app-subtext mb-1">Job Type & Schedule</label>
+                    <div id="scheduleFilters" class="flex space-x-2">
+                        <button
+                            class="filter-button flex-1 py-2 rounded-xl bg-gray-200 text-app-text large-text hover:bg-gray-300 transition"
+                            data-filter-type="schedule" data-filter-value="remote"
+                            onclick="toggleScheduleFilter(this)">Remote</button>
+                        <button
+                            class="filter-button flex-1 py-2 rounded-xl bg-gray-200 text-app-text large-text hover:bg-gray-300 transition"
+                            data-filter-type="schedule" data-filter-value="hybrid"
+                            onclick="toggleScheduleFilter(this)">Hybrid</button>
+                        <button
+                            class="filter-button flex-1 py-2 rounded-xl bg-gray-200 text-app-text large-text hover:bg-gray-300 transition"
+                            data-filter-type="schedule" data-filter-value="full-time"
+                            onclick="toggleScheduleFilter(this)">Full-Time</button>
+                    </div>
+                </div>
+
+                <!-- Location Dropdown (CUSTOM DROPDOWN) -->
+                <div class="custom-dropdown-container" data-filter-name="location">
+                    <label for="locationFilterButton" class="block text-sm font-medium text-app-subtext mb-1">Location
+                        (State)</label>
+                    <button id="locationFilterButton" onclick="toggleDropdown('locationDropdown')"
+                        class="custom-dropdown-button large-text" aria-expanded="false">
+                        <span id="locationSelectedText">Any State</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform" aria-hidden="true"></i>
+                    </button>
+                    <div id="locationDropdown" class="custom-dropdown-list hidden">
+                        <div class="dropdown-item" data-value="">Any State</div>
+                        <div class="dropdown-item" data-value="CA">California</div>
+                        <div class="dropdown-item" data-value="TX">Texas</div>
+                        <div class="dropdown-item" data-value="NY">New York</div>
+                        <div class="dropdown-item" data-value="FL">Florida</div>
+                        <div class="dropdown-item" data-value="IL">Illinois</div>
+                    </div>
+                </div>
+            </div>
+            <button
+                class="w-full bg-app-accent text-white font-bold py-3 rounded-xl mt-6 large-text hover:bg-app-accent/90"
+                onclick="applyFiltersAndClose()">
+                Apply Filters
+            </button>
+        </section>
+
+        <!-- IV. Results Area -->
+        <main id="results-container" class="p-4 space-y-4">
+            <p class="text-sm text-app-subtext font-medium" id="resultsCount">Showing all accessible job listings.</p>
+
+            <div id="jobListings" class="space-y-4">
+
+                <!-- Job 1: Remote, Hearing, Mobility -->
+                <div class="job-card p-4 bg-white rounded-xl shadow-lg border border-gray-200 large-text cursor-pointer hover:shadow-xl transition"
+                    data-id="search-job-1" data-title="Accessible Customer Service Associate"
+                    data-company="RemoteServe, Inc." data-job-type="Full-Time" data-salary="$32,000 - $42,000"
+                    data-location="Texas, USA"
+                    data-description="Join our team as a Customer Service Associate providing support to customers via text-based communication. This fully remote position offers captioned meetings and flexible accommodations for mobility needs."
+                    data-responsibilities="Respond to customer inquiries via chat and email|Maintain detailed records of customer interactions|Collaborate with team members through captioned video meetings|Resolve customer issues efficiently and professionally"
+                    data-accommodations="remote,captions,mobility" data-category="support" data-schedule="full-time"
+                    onclick="viewJobDetails(this)" tabindex="0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-app-text">Accessible Customer Service Associate</h3>
+                            <p class="text-sm text-app-subtext">RemoteServe, Inc. | Full-Time | TX</p>
+                        </div>
+                        <button onclick="toggleBookmark(this, event); return false;"
+                            class="bookmark-btn p-2 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+                            style="pointer-events: auto;" aria-label="Bookmark job">
+                            <i data-lucide="bookmark" class="w-6 h-6 text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs mt-2">
+                        <span
+                            class="flex items-center space-x-1 bg-app-success/10 text-app-success py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="monitor" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Remote</span>
+                        </span>
+                        <span
+                            class="flex items-center space-x-1 bg-app-blue/10 text-app-blue py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="volume-2" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Captioned Meetings</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Job 2: Cognitive, Visual, Tech -->
+                <div class="job-card p-4 bg-white rounded-xl shadow-lg border border-gray-200 large-text cursor-pointer hover:shadow-xl transition"
+                    data-id="search-job-2" data-title="Backend Developer (Structured Tasks)" data-company="DevCorp"
+                    data-job-type="Hybrid" data-salary="$55,000 - $75,000" data-location="New York, NY"
+                    data-description="We're seeking a Backend Developer to join our team. This role offers structured tasks and screen reader support, perfect for developers who thrive in organized environments."
+                    data-responsibilities="Develop and maintain backend services|Write clean, documented code|Participate in code reviews|Work with structured task management systems"
+                    data-accommodations="structured_tasks,screen_reader" data-category="tech" data-schedule="hybrid"
+                    onclick="viewJobDetails(this)" tabindex="0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-app-text">Backend Developer (Structured Tasks)</h3>
+                            <p class="text-sm text-app-subtext">DevCorp | Hybrid | NY</p>
+                        </div>
+                        <button onclick="toggleBookmark(this, event); return false;"
+                            class="bookmark-btn p-2 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+                            style="pointer-events: auto;" aria-label="Bookmark job">
+                            <i data-lucide="bookmark" class="w-6 h-6 text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs mt-2">
+                        <span
+                            class="flex items-center space-x-1 bg-app-success/10 text-app-success py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="check-square" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Cognitive Friendly</span>
+                        </span>
+                        <span
+                            class="flex items-center space-x-1 bg-app-blue/10 text-app-blue py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="type" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Screen Reader Support</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Job 3: Administrative, Mobility -->
+                <div class="job-card p-4 bg-white rounded-xl shadow-lg border border-gray-200 large-text cursor-pointer hover:shadow-xl transition"
+                    data-id="search-job-3" data-title="Remote Administrative Assistant" data-company="OfficePro"
+                    data-job-type="Full-Time" data-salary="$35,000 - $45,000" data-location="Florida, USA"
+                    data-description="Support our team as a Remote Administrative Assistant. This position is 100% remote with full keyboard navigation support for all systems and tools."
+                    data-responsibilities="Manage schedules and appointments|Handle email correspondence|Organize digital files and documents|Coordinate virtual meetings"
+                    data-accommodations="remote,keyboard_nav" data-category="admin" data-schedule="full-time"
+                    onclick="viewJobDetails(this)" tabindex="0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-app-text">Remote Administrative Assistant</h3>
+                            <p class="text-sm text-app-subtext">OfficePro | Full-Time | FL</p>
+                        </div>
+                        <button onclick="toggleBookmark(this, event); return false;"
+                            class="bookmark-btn p-2 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+                            style="pointer-events: auto;" aria-label="Bookmark job">
+                            <i data-lucide="bookmark" class="w-6 h-6 text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs mt-2">
+                        <span
+                            class="flex items-center space-x-1 bg-app-success/10 text-app-success py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="monitor" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Remote Only</span>
+                        </span>
+                        <span
+                            class="flex items-center space-x-1 bg-app-blue/10 text-app-blue py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="key" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Keyboard Navigation</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Job 4: Creative, Visual -->
+                <div class="job-card p-4 bg-white rounded-xl shadow-lg border border-gray-200 large-text cursor-pointer hover:shadow-xl transition"
+                    data-id="search-job-4" data-title="UX Designer (Accessibility Focus)" data-company="DesignLab"
+                    data-job-type="Hybrid" data-salary="$60,000 - $80,000" data-location="California, USA"
+                    data-description="Join our design team focused on creating accessible user experiences. We provide adjustable lighting workspaces and large print documentation for all materials."
+                    data-responsibilities="Design accessible user interfaces|Conduct usability testing|Create wireframes and prototypes|Collaborate with development teams"
+                    data-accommodations="lighting,large_print" data-category="creative" data-schedule="hybrid"
+                    onclick="viewJobDetails(this)" tabindex="0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-app-text">UX Designer (Accessibility Focus)</h3>
+                            <p class="text-sm text-app-subtext">DesignLab | Hybrid | CA</p>
+                        </div>
+                        <button onclick="toggleBookmark(this, event); return false;"
+                            class="bookmark-btn p-2 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+                            style="pointer-events: auto;" aria-label="Bookmark job">
+                            <i data-lucide="bookmark" class="w-6 h-6 text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs mt-2">
+                        <span
+                            class="flex items-center space-x-1 bg-app-success/10 text-app-success py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="palette" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Adjustable Lighting</span>
+                        </span>
+                        <span
+                            class="flex items-center space-x-1 bg-app-blue/10 text-app-blue py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="printer" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Large Print Docs</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Job 5: Support, Hearing -->
+                <div class="job-card p-4 bg-white rounded-xl shadow-lg border border-gray-200 large-text cursor-pointer hover:shadow-xl transition"
+                    data-id="search-job-5" data-title="Bilingual Call Review Agent" data-company="Global Review Co."
+                    data-job-type="Full-Time" data-salary="$38,000 - $48,000" data-location="Illinois, USA"
+                    data-description="Review and analyze customer service calls with text-based communication tools. Flexible hours available to accommodate different schedules and needs."
+                    data-responsibilities="Review recorded customer service calls|Provide feedback on service quality|Document findings in written reports|Communicate via text-based platforms"
+                    data-accommodations="text_chat,flexible_hours" data-category="support" data-schedule="full-time"
+                    onclick="viewJobDetails(this)" tabindex="0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-app-text">Bilingual Call Review Agent</h3>
+                            <p class="text-sm text-app-subtext">Global Review Co. | Full-Time | IL</p>
+                        </div>
+                        <button onclick="toggleBookmark(this, event); return false;"
+                            class="bookmark-btn p-2 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+                            style="pointer-events: auto;" aria-label="Bookmark job">
+                            <i data-lucide="bookmark" class="w-6 h-6 text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs mt-2">
+                        <span
+                            class="flex items-center space-x-1 bg-app-success/10 text-app-success py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="message-square" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Text-based Communication</span>
+                        </span>
+                        <span
+                            class="flex items-center space-x-1 bg-app-blue/10 text-app-blue py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="clock" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Flexible Hours</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Job 6: Tech, Mobility -->
+                <div class="job-card p-4 bg-white rounded-xl shadow-lg border border-gray-200 large-text cursor-pointer hover:shadow-xl transition"
+                    data-id="search-job-6" data-title="Junior Web Content Editor" data-company="ContentFlow"
+                    data-job-type="Remote" data-salary="$40,000 - $55,000" data-location="California, USA"
+                    data-description="Edit and manage web content from anywhere. We provide voice input tools and full remote work setup to ensure you can work comfortably."
+                    data-responsibilities="Edit and publish web content|Proofread articles and blog posts|Optimize content for SEO|Use voice input tools for efficient editing"
+                    data-accommodations="remote,voice_input" data-category="tech" data-schedule="remote"
+                    onclick="viewJobDetails(this)" tabindex="0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-app-text">Junior Web Content Editor</h3>
+                            <p class="text-sm text-app-subtext">ContentFlow | Remote | CA</p>
+                        </div>
+                        <button onclick="toggleBookmark(this, event); return false;"
+                            class="bookmark-btn p-2 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+                            style="pointer-events: auto;" aria-label="Bookmark job">
+                            <i data-lucide="bookmark" class="w-6 h-6 text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs mt-2">
+                        <span
+                            class="flex items-center space-x-1 bg-app-success/10 text-app-success py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="monitor" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Remote Only</span>
+                        </span>
+                        <span
+                            class="flex items-center space-x-1 bg-app-blue/10 text-app-blue py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="mic" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Voice Input Tools Provided</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Job 7: Administrative, Cognitive -->
+                <div class="job-card p-4 bg-white rounded-xl shadow-lg border border-gray-200 large-text cursor-pointer hover:shadow-xl transition"
+                    data-id="search-job-7" data-title="Billing Specialist (Structured Role)" data-company="Finance Pros"
+                    data-job-type="Hybrid" data-salary="$42,000 - $52,000" data-location="Texas, USA"
+                    data-description="Process billing and invoices in a structured, low-distraction environment. All procedures come with clear, written instructions to support your success."
+                    data-responsibilities="Process customer invoices|Maintain billing records|Reconcile accounts|Follow clear, documented procedures"
+                    data-accommodations="low_distraction,clear_instructions" data-category="admin"
+                    data-schedule="hybrid" onclick="viewJobDetails(this)" tabindex="0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-app-text">Billing Specialist (Structured Role)</h3>
+                            <p class="text-sm text-app-subtext">Finance Pros | Hybrid | TX</p>
+                        </div>
+                        <button onclick="toggleBookmark(this, event); return false;"
+                            class="bookmark-btn p-2 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+                            style="pointer-events: auto;" aria-label="Bookmark job">
+                            <i data-lucide="bookmark" class="w-6 h-6 text-gray-500"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs mt-2">
+                        <span
+                            class="flex items-center space-x-1 bg-app-success/10 text-app-success py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="shield" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Low Distraction Environment</span>
+                        </span>
+                        <span
+                            class="flex items-center space-x-1 bg-app-blue/10 text-app-blue py-1 px-2 rounded-full font-medium">
+                            <i data-lucide="clipboard-check" class="w-3 h-3" aria-hidden="true"></i>
+                            <span>Clear, Written Instructions</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Empty State Message (Initially Hidden) -->
+                <div id="noResults" class="text-center pt-10 p-4 border border-red-300 bg-red-50 rounded-xl hidden"
+                    role="alert">
+                    <i data-lucide="alert-triangle" class="w-8 h-8 text-app-error mx-auto mb-2" aria-hidden="true"></i>
+                    <p class="font-bold text-app-error large-text">No Results Found.</p>
+                    <p class="text-sm text-app-subtext mt-1">Try broadening your search terms or adjusting the filters
+                        above. We are always adding new accessible jobs!</p>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- V. Bottom Navigation Bar -->
+        <footer
+            class="fixed bottom-0 w-full md:max-w-[768px] lg:max-w-[1200px] bg-white border-t border-gray-200 shadow-2xl p-2 z-20"
+            role="navigation" aria-label="Main Navigation">
+            <nav class="flex justify-around items-center h-16">
+                <a href="mainpage.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Home">
+                    <i data-lucide="home" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </a>
+                <button class="flex flex-col items-center text-app-blue large-text" aria-label="Search Jobs">
+                    <i data-lucide="search" class="w-6 h-6 fill-app-blue/20" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Search</span>
+                </button>
+                <a href="skills.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Skills and Training">
+                    <i data-lucide="rocket" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Skills</span>
+                </a>
+                <a href="community.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Community Forum">
+                    <i data-lucide="users" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Community</span>
+                </a>
+                <a href="profile.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="User Profile">
+                    <i data-lucide="user" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Profile</span>
+                </a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <!-- Initialize Lucide Icons and JavaScript Logic -->
+    <script>
+        lucide.createIcons();
+
+        // Global state for filters
+        let currentFilters = {
+            category: '',
+            accommodation: '',
+            location: '',
+            schedule: '',
+            searchTerm: '',
+        };
+
+        // Get elements once
+        const searchInput = document.getElementById('searchInput');
+        const advancedFilters = document.getElementById('advancedFilters');
+        const jobCards = document.querySelectorAll('.job-card');
+        const resultsCountElement = document.getElementById('resultsCount');
+        const noResultsElement = document.getElementById('noResults');
+        const scheduleButtons = document.querySelectorAll('[data-filter-type="schedule"]');
+        const searchDropdown = document.getElementById('searchDropdown');
+        const searchHistoryList = document.getElementById('searchHistoryList');
+        const suggestionsList = document.getElementById('suggestionsList');
+
+        // ===== SEARCH HISTORY AND SUGGESTIONS =====
+
+        // Get search history from localStorage
+        function getSearchHistory() {
+            const history = localStorage.getItem('searchHistory');
+            return history ? JSON.parse(history) : [];
+        }
+
+        // Save search history to localStorage
+        function saveSearchHistory(history) {
+            localStorage.setItem('searchHistory', JSON.stringify(history));
+        }
+
+        // Add search term to history
+        function addToSearchHistory(term) {
+            if (!term || term.trim().length === 0) return;
+
+            let history = getSearchHistory();
+            // Remove duplicates
+            history = history.filter(item => item !== term);
+            // Add to beginning
+            history.unshift(term);
+            // Keep only last 5 searches
+            history = history.slice(0, 5);
+            saveSearchHistory(history);
+        }
+
+        // Clear search history
+        function clearSearchHistory() {
+            localStorage.removeItem('searchHistory');
+            renderSearchHistory();
+        }
+
+        // Render search history
+        function renderSearchHistory() {
+            const history = getSearchHistory();
+            const historySection = document.getElementById('searchHistorySection');
+
+            if (history.length === 0) {
+                searchHistoryList.innerHTML = '<div class="empty-state">No recent searches</div>';
+            } else {
+                searchHistoryList.innerHTML = history.map(term => `
+                    <div class="search-history-item" onclick="selectHistoryItem('${term.replace(/'/g, "\\'")}')">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span class="search-history-text">${term}</span>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            }
+        }
+
+        // Select history item
+        function selectHistoryItem(term) {
+            searchInput.value = term;
+            currentFilters.searchTerm = term.toLowerCase().trim();
+            applyFilters();
+            hideSearchDropdown();
+        }
+
+        // Get job suggestions (random jobs from the list)
+        function getJobSuggestions() {
+            const allJobs = Array.from(jobCards).map(card => ({
+                id: card.getAttribute('data-id'),
+                title: card.getAttribute('data-title'),
+                company: card.getAttribute('data-company'),
+                element: card
+            }));
+
+            // Shuffle and get 3 random jobs
+            const shuffled = allJobs.sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, 3);
+        }
+
+        // Render job suggestions
+        function renderJobSuggestions() {
+            const suggestions = getJobSuggestions();
+
+            suggestionsList.innerHTML = suggestions.map(job => `
+                <div class="suggestion-item" onclick="selectSuggestion('${job.id}')">
+                    <i data-lucide="briefcase" class="w-4 h-4"></i>
+                    <div class="suggestion-content">
+                        <div class="suggestion-title">${job.title}</div>
+                        <div class="suggestion-company">${job.company}</div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Select suggestion
+        function selectSuggestion(jobId) {
+            const jobCard = document.querySelector(`[data-id="${jobId}"]`);
+            if (jobCard) {
+                hideSearchDropdown();
+                viewJobDetails(jobCard);
+            }
+        }
+
+        // Show search dropdown
+        function showSearchDropdown() {
+            renderSearchHistory();
+            renderJobSuggestions();
+            searchDropdown.classList.remove('hidden');
+        }
+
+        // Hide search dropdown
+        function hideSearchDropdown() {
+            searchDropdown.classList.add('hidden');
+        }
+
+        // Handle search input focus
+        searchInput.addEventListener('focus', () => {
+            showSearchDropdown();
+        });
+
+        // Handle search input blur (with delay to allow clicks)
+        searchInput.addEventListener('blur', () => {
+            setTimeout(() => {
+                hideSearchDropdown();
+            }, 200);
+        });
+
+        // Handle Enter key to save search
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && searchInput.value.trim()) {
+                addToSearchHistory(searchInput.value.trim());
+                hideSearchDropdown();
+            }
+        });
+
+        // --- Dropdown Management Functions ---
+
+        // Closes all dropdown menus
+        function closeAllDropdowns() {
+            document.querySelectorAll('.custom-dropdown-list').forEach(list => {
+                list.classList.add('hidden');
+                list.previousElementSibling.setAttribute('aria-expanded', 'false');
+            });
+        }
+
+        // Toggles a specific dropdown menu
+        function toggleDropdown(dropdownId) {
+            const dropdown = document.getElementById(dropdownId);
+            const button = dropdown.previousElementSibling;
+            const isHidden = dropdown.classList.contains('hidden');
+
+            closeAllDropdowns(); // Close all others first
+
+            if (isHidden) {
+                dropdown.classList.remove('hidden');
+                button.setAttribute('aria-expanded', 'true');
+            } else {
+                dropdown.classList.add('hidden');
+                button.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        // Handles selection from a custom dropdown list
+        document.querySelectorAll('.custom-dropdown-list').forEach(list => {
+            const container = list.closest('.custom-dropdown-container');
+            const filterName = container.getAttribute('data-filter-name');
+            const buttonTextElement = document.getElementById(`${filterName}SelectedText`);
+
+            list.addEventListener('click', (event) => {
+                const item = event.target.closest('.dropdown-item');
+                if (item) {
+                    const value = item.getAttribute('data-value');
+                    const text = item.textContent;
+
+                    // Update global filter state and button display
+                    currentFilters[filterName] = value;
+                    buttonTextElement.textContent = text;
+
+                    // Apply filters and close dropdown
+                    applyFilters();
+                    closeAllDropdowns();
+                }
+            });
+        });
+
+
+        // Toggles the active state of schedule buttons and updates filter
+        function toggleScheduleFilter(button) {
+            const value = button.getAttribute('data-filter-value');
+
+            // If already active, deactivate it
+            if (button.classList.contains('active')) {
+                button.classList.remove('active', 'bg-app-accent', 'text-white');
+                button.classList.add('bg-gray-200', 'text-app-text');
+                currentFilters.schedule = '';
+            } else {
+                // Deactivate all others
+                scheduleButtons.forEach(btn => {
+                    btn.classList.remove('active', 'bg-app-accent', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-app-text');
+                });
+
+                // Activate current button
+                button.classList.add('active', 'bg-app-accent', 'text-white');
+                button.classList.remove('bg-gray-200', 'text-app-text');
+                currentFilters.schedule = value;
+            }
+
+            applyFilters();
+        }
+
+        // --- Core Filtering Logic ---
+
+        // Live search filtering based on text input
+        function liveSearch() {
+            currentFilters.searchTerm = searchInput.value.toLowerCase().trim();
+            applyFilters();
+        }
+
+        // Combined function to apply filters and close panel
+        function applyFiltersAndClose() {
+            applyFilters();
+            toggleFilters(); // Close the filter panel
+        }
+
+        // Toggles the visibility of the advanced filter section
+        function toggleFilters() {
+            advancedFilters.classList.toggle('hidden');
+            // Close any open dropdowns when the filter panel itself is toggled
+            closeAllDropdowns();
+        }
+
+        // Apply all filters (text input, category, accommodation, schedule, and location)
+        function applyFilters() {
+            const { searchTerm, category, accommodation, schedule, location } = currentFilters;
+
+            let visibleCount = 0;
+
+            jobCards.forEach(card => {
+                const title = card.getAttribute('data-title').toLowerCase();
+                const jobCategory = card.getAttribute('data-category').toLowerCase();
+                const accommodations = card.getAttribute('data-accommodations').toLowerCase();
+                const jobSchedule = card.getAttribute('data-schedule').toLowerCase();
+                const jobLocation = card.getAttribute('data-location').toLowerCase();
+
+                let matches = true;
+
+                // 1. Text Search Check (Match title OR category)
+                if (searchTerm.length > 0) {
+                    if (!title.includes(searchTerm) && !jobCategory.includes(searchTerm)) {
+                        matches = false;
+                    }
+                }
+
+                // 2. Category Filter Check
+                if (matches && category && category !== jobCategory) {
+                    matches = false;
+                }
+
+                // 3. Accommodation Filter Check
+                if (matches && accommodation && !accommodations.includes(accommodation)) {
+                    matches = false;
+                }
+
+                // 4. Schedule Filter Check
+                if (matches && schedule && schedule !== jobSchedule) {
+                    matches = false;
+                }
+
+                // 5. Location Filter Check
+                if (matches && location && location !== jobLocation) {
+                    matches = false;
+                }
+
+                // Final display decision
+                if (matches) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Update result count and show/hide no results message
+            resultsCountElement.textContent = `Showing ${visibleCount} accessible jobs matching your criteria.`;
+
+            if (visibleCount === 0) {
+                noResultsElement.classList.remove('hidden');
+            } else {
+                noResultsElement.classList.add('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        // Initial setup to run filters when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            applyFilters();
+            loadBookmarkStates(); // Load bookmark states
+
+            // Attach listeners to close dropdowns if user clicks outside of them
+            document.addEventListener('click', (event) => {
+                // Don't interfere with job card clicks
+                if (event.target.closest('.job-card')) {
+                    return;
+                }
+
+                const isFilterArea = event.target.closest('#advancedFilters');
+                if (!isFilterArea) {
+                    closeAllDropdowns();
+                }
+            });
+
+            // Add click listeners to all job cards
+            document.querySelectorAll('.job-card').forEach(card => {
+                card.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    viewJobDetails(this);
+                });
+            });
+        });
+
+        // --- Bookmark/Save Job Functions ---
+        function getSavedJobs() {
+            const saved = localStorage.getItem('savedJobs');
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        function setSavedJobs(jobs) {
+            localStorage.setItem('savedJobs', JSON.stringify(jobs));
+            localStorage.setItem('savedJobsCount', jobs.length.toString());
+
+            // Broadcast update to other pages via BroadcastChannel
+            try {
+                const channel = new BroadcastChannel('savedJobsChannel');
+                channel.postMessage({ type: 'savedJobsUpdate', count: jobs.length });
+                channel.close();
+            } catch (e) {
+                // BroadcastChannel not supported
+            }
+        }
+
+        function toggleBookmark(button, event) {
+            event.stopPropagation(); // Prevent job card click
+
+            const card = button.closest('.job-card');
+            const jobId = card.getAttribute('data-id');
+            const icon = button.querySelector('svg') || button.querySelector('i');
+
+            if (!icon) {
+                console.error('Bookmark icon not found');
+                return;
+            }
+
+            const savedJobs = getSavedJobs();
+            const jobIndex = savedJobs.findIndex(j => j.id === jobId);
+
+            if (jobIndex > -1) {
+                // Already saved - remove it
+                savedJobs.splice(jobIndex, 1);
+                icon.classList.remove('fill-app-blue', 'text-app-blue');
+                icon.classList.add('text-gray-500');
+            } else {
+                // Not saved - add it
+                const jobData = {
+                    id: jobId,
+                    title: card.getAttribute('data-title'),
+                    company: card.getAttribute('data-company'),
+                    jobType: card.getAttribute('data-job-type'),
+                    salary: card.getAttribute('data-salary'),
+                    location: card.getAttribute('data-location'),
+                    description: card.getAttribute('data-description'),
+                    responsibilities: card.getAttribute('data-responsibilities'),
+                    savedDate: new Date().toISOString()
+                };
+                savedJobs.push(jobData);
+                icon.classList.add('fill-app-blue', 'text-app-blue');
+                icon.classList.remove('text-gray-500');
+            }
+
+            setSavedJobs(savedJobs);
+        }
+
+        function loadBookmarkStates() {
+            const savedJobs = getSavedJobs();
+            const savedJobIds = savedJobs.map(j => j.id);
+
+            document.querySelectorAll('.bookmark-btn').forEach(button => {
+                const card = button.closest('.job-card');
+                const jobId = card.getAttribute('data-id');
+                const icon = button.querySelector('svg') || button.querySelector('i');
+
+                if (icon && savedJobIds.includes(jobId)) {
+                    icon.classList.add('fill-app-blue', 'text-app-blue');
+                    icon.classList.remove('text-gray-500');
+                }
+            });
+        }
+
+        // --- Job Details Navigation Function ---
+        function viewJobDetails(element) {
+            const jobData = {
+                id: element.getAttribute('data-id'),
+                title: element.getAttribute('data-title'),
+                company: element.getAttribute('data-company'),
+                jobType: element.getAttribute('data-job-type'),
+                salary: element.getAttribute('data-salary'),
+                location: element.getAttribute('data-location'),
+                description: element.getAttribute('data-description'),
+                responsibilities: element.getAttribute('data-responsibilities')
+            };
+
+            // Store job data in localStorage
+            localStorage.setItem('selectedJob', JSON.stringify(jobData));
+
+            // Navigate to job detail page
+            window.location.href = 'jobdetail.html';
+        }
+
+
+    </script>
+
+</body>
+
+</html>

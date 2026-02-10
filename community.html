@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Hub</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#0072B2',
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-accent': '#D55E00',
+                        'app-success': '#009E73',
+                        'app-tag': '#E1ECF4',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Load Accessibility Module -->
+    <link rel="stylesheet" href="accessibility-highcontrast.css">
+    <script src="accessibility.js"></script>
+    <style>
+        /* Responsive body layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Responsive container - adapts to all screen sizes */
+        .phone-frame {
+            width: 100%;
+            min-height: 100vh;
+            max-width: 100%;
+            background-color: #F5F7FA;
+        }
+
+        /* Tablet and up: constrain width for better readability */
+        @media (min-width: 768px) {
+            body {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .phone-frame {
+                max-width: 768px;
+                min-height: auto;
+                border-radius: 1.5rem;
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+
+        /* Desktop: wider layout */
+        @media (min-width: 1024px) {
+            .phone-frame {
+                max-width: 1200px;
+            }
+        }
+
+        .large-text {
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+
+        [data-lucide] {
+            stroke-width: 3;
+        }
+
+        .forum-card {
+            transition: transform 0.1s;
+            cursor: pointer;
+        }
+
+        .forum-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 90%;
+            width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Success Notification Popup */
+        .notification-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            background: linear-gradient(135deg, #009E73 0%, #00C896 100%);
+            color: white;
+            padding: 2rem 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 158, 115, 0.4);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+        }
+
+        .notification-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .notification-popup .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+            }
+        }
+
+        .notification-popup h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-popup p {
+            font-size: 1rem;
+            opacity: 0.95;
+            margin-bottom: 1.5rem;
+        }
+
+        .notification-popup button {
+            background: white;
+            color: #009E73;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-popup button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Warning Notification Variant */
+        .notification-popup.warning {
+            background: linear-gradient(135deg, #D55E00 0%, #FF7A1F 100%);
+        }
+
+        .notification-popup.warning button {
+            color: #D55E00;
+        }
+
+        /* Confirmation Dialog */
+        .confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .confirmation-dialog.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .confirmation-content {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 90%;
+            width: 420px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .confirmation-dialog.show .confirmation-content {
+            transform: scale(1);
+        }
+
+        .confirmation-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .confirmation-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #D55E00 0%, #FF7A1F 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .confirmation-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1F2937;
+        }
+
+        .confirmation-message {
+            font-size: 1rem;
+            color: #6B7280;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .confirmation-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .confirmation-actions button {
+            flex: 1;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-cancel {
+            background: #F3F4F6;
+            color: #4B5563;
+        }
+
+        .btn-cancel:hover {
+            background: #E5E7EB;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #D55E00 0%, #FF7A1F 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(213, 94, 0, 0.3);
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(213, 94, 0, 0.4);
+        }
+
+        /* Notification backdrop */
+        .notification-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .notification-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Question Action Buttons */
+        .question-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+
+        .action-btn {
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn-edit {
+            color: #0072B2;
+        }
+
+        .action-btn-edit:hover {
+            background: rgba(0, 114, 178, 0.1);
+        }
+
+        .action-btn-delete {
+            color: #D55E00;
+        }
+
+        .action-btn-delete:hover {
+            background: rgba(213, 94, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Screen Wrapper (Simulates the phone frame/card) -->
+    <div class="phone-frame bg-app-light-gray shadow-2xl rounded-3xl overflow-hidden flex flex-col relative">
+
+        <!-- Top Navigation Bar -->
+        <header class="p-4 flex items-center justify-start bg-white shadow-sm sticky top-0 z-10" role="banner">
+            <a href="mainpage.html" aria-label="Go back to Dashboard"
+                class="p-2 rounded-full hover:bg-gray-100 transition" tabindex="0">
+                <i data-lucide="briefcase-business" class="w-7 h-7 text-app-blue"></i>
+            </a>
+            <h1 class="text-xl font-bold text-app-text flex-grow text-center mr-8">Community Hub</h1>
+        </header>
+
+
+        <!-- ARIA Live Region for Screen Reader Announcements -->
+        <div id="ariaLiveRegion" role="status" aria-live="polite" aria-atomic="true" class="sr-only"
+            style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;"></div>
+        <!-- Main Content Area -->
+        <main class="flex-grow overflow-y-auto p-4 pb-20 space-y-6" role="main">
+
+            <!-- Peer Support & Mentorship Q&A -->
+            <section class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-app-text large-text">Peer Support & Mentorship</h2>
+                    <button onclick="openAskQuestionModal()"
+                        class="bg-app-accent text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-app-accent/90 transition">
+                        <i data-lucide="plus" class="w-4 h-4 inline" aria-hidden="true"></i> Ask
+                    </button>
+                </div>
+                <p class="text-sm text-app-subtext -mt-2">Ask questions and get support from the community.</p>
+
+                <!-- Questions will be dynamically inserted here -->
+                <div id="questionsContainer" class="space-y-3">
+                    <!-- Questions rendered by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Disability Specific Forums -->
+            <section class="space-y-4">
+                <h2 class="text-lg font-semibold text-app-text large-text">Disability Specific Forums</h2>
+                <p class="text-sm text-app-subtext -mt-2">Join forums to connect with peers in group chats.</p>
+                <div class="grid grid-cols-1 gap-3">
+
+                    <!-- Forum 1: Mobility -->
+                    <div id="forum-mobility" onclick="handleForumClick('mobility')"
+                        class="forum-card flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border-2 border-app-blue"
+                        data-forum="mobility">
+                        <div class="flex items-start space-x-3">
+                            <i data-lucide="accessibility" class="w-8 h-8 text-app-blue mt-1" aria-hidden="true"></i>
+                            <div>
+                                <span class="text-base font-bold text-app-text block">Mobility Support</span>
+                                <span class="text-xs text-app-subtext">Wheelchair access, remote jobs, and physical
+                                    accommodation.</span>
+                                <div class="flex items-center mt-1 text-xs text-app-subtext">
+                                    <i data-lucide="users" class="w-3 h-3 mr-1" aria-hidden="true"></i>
+                                    <span>248 members</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); toggleForum('mobility')"
+                            class="join-btn bg-app-blue text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-app-blue/90 transition whitespace-nowrap">
+                            Join
+                        </button>
+                    </div>
+
+                    <!-- Forum 2: Hearing -->
+                    <div id="forum-hearing" onclick="handleForumClick('hearing')"
+                        class="forum-card flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border-2 border-app-blue"
+                        data-forum="hearing">
+                        <div class="flex items-start space-x-3">
+                            <i data-lucide="volume-x" class="w-8 h-8 text-app-blue mt-1" aria-hidden="true"></i>
+                            <div>
+                                <span class="text-base font-bold text-app-text block">Hearing Support</span>
+                                <span class="text-xs text-app-subtext">Captions, text communication tools, and meeting
+                                    strategies.</span>
+                                <div class="flex items-center mt-1 text-xs text-app-subtext">
+                                    <i data-lucide="users" class="w-3 h-3 mr-1" aria-hidden="true"></i>
+                                    <span>192 members</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); toggleForum('hearing')"
+                            class="join-btn bg-app-blue text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-app-blue/90 transition whitespace-nowrap">
+                            Join
+                        </button>
+                    </div>
+
+                    <!-- Forum 3: Visual -->
+                    <div id="forum-visual" onclick="handleForumClick('visual')"
+                        class="forum-card flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border-2 border-app-blue"
+                        data-forum="visual">
+                        <div class="flex items-start space-x-3">
+                            <i data-lucide="eye-off" class="w-8 h-8 text-app-blue mt-1" aria-hidden="true"></i>
+                            <div>
+                                <span class="text-base font-bold text-app-text block">Visual Support</span>
+                                <span class="text-xs text-app-subtext">Screen readers, large print materials, and UI
+                                    contrast.</span>
+                                <div class="flex items-center mt-1 text-xs text-app-subtext">
+                                    <i data-lucide="users" class="w-3 h-3 mr-1" aria-hidden="true"></i>
+                                    <span>315 members</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); toggleForum('visual')"
+                            class="join-btn bg-app-blue text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-app-blue/90 transition whitespace-nowrap">
+                            Join
+                        </button>
+                    </div>
+
+                    <!-- Forum 4: Cognitive/Neurodivergence -->
+                    <div id="forum-cognitive" onclick="handleForumClick('cognitive')"
+                        class="forum-card flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border-2 border-app-blue"
+                        data-forum="cognitive">
+                        <div class="flex items-start space-x-3">
+                            <i data-lucide="brain" class="w-8 h-8 text-app-blue mt-1" aria-hidden="true"></i>
+                            <div>
+                                <span class="text-base font-bold text-app-text block">Cognitive/Neuro Support</span>
+                                <span class="text-xs text-app-subtext">Structured tasks, flexible scheduling,
+                                    low-distraction roles.</span>
+                                <div class="flex items-center mt-1 text-xs text-app-subtext">
+                                    <i data-lucide="users" class="w-3 h-3 mr-1" aria-hidden="true"></i>
+                                    <span>276 members</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); toggleForum('cognitive')"
+                            class="join-btn bg-app-blue text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-app-blue/90 transition whitespace-nowrap">
+                            Join
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <footer
+            class="fixed bottom-0 w-full md:max-w-[768px] lg:max-w-[1200px] bg-white border-t border-gray-200 shadow-2xl p-2 z-20"
+            role="navigation" aria-label="Main Navigation">
+            <nav class="flex justify-around items-center h-16">
+                <a href="mainpage.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Home" tabindex="0">
+                    <i data-lucide="home" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </a>
+                <a href="search.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Search Jobs" tabindex="0">
+                    <i data-lucide="search" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Search</span>
+                </a>
+                <a href="skills.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Skills and Training" tabindex="0">
+                    <i data-lucide="rocket" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Skills</span>
+                </a>
+                <a href="community.html" class="flex flex-col items-center text-app-blue large-text"
+                    aria-label="Community Forum" tabindex="0">
+                    <i data-lucide="users" class="w-6 h-6 fill-app-blue/20" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Community</span>
+                </a>
+                <a href="profile.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="User Profile" tabindex="0">
+                    <i data-lucide="user" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Profile</span>
+                </a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <!-- Ask Question Modal -->
+    <div id="askQuestionModal" class="modal-backdrop" onclick="closeAskQuestionModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-app-text">Ask a Question</h2>
+                <button onclick="closeAskQuestionModal()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                    <i data-lucide="x" class="w-6 h-6 text-gray-600"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-app-text mb-1">Question Title</label>
+                    <input id="questionTitle" type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm"
+                        placeholder="Brief, specific question...">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-app-text mb-1">Details</label>
+                    <textarea id="questionBody" class="w-full border border-gray-300 rounded-lg p-2 text-sm" rows="4"
+                        placeholder="Provide context and details..."></textarea>
+                </div>
+                <button onclick="submitQuestion()"
+                    class="w-full bg-app-accent text-white py-2 rounded-lg font-medium hover:bg-app-accent/90 transition">
+                    Post Question
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Answer Question Modal -->
+    <div id="answerQuestionModal" class="modal-backdrop" onclick="closeAnswerModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-app-text">Post Your Answer</h2>
+                <button onclick="closeAnswerModal()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                    <i data-lucide="x" class="w-6 h-6 text-gray-600"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-app-text mb-1">Your Answer</label>
+                    <textarea id="answerText" class="w-full border border-gray-300 rounded-lg p-2 text-sm" rows="4"
+                        placeholder="Share your knowledge and experience..."></textarea>
+                </div>
+                <button onclick="submitAnswer()"
+                    class="w-full bg-app-success text-white py-2 rounded-lg font-medium hover:bg-app-success/90 transition">
+                    Post Answer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Question Modal -->
+    <div id="editQuestionModal" class="modal-backdrop" onclick="closeEditQuestionModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-app-text">Edit Question</h2>
+                <button onclick="closeEditQuestionModal()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                    <i data-lucide="x" class="w-6 h-6 text-gray-600"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-app-text mb-1">Question Title</label>
+                    <input id="editQuestionTitle" type="text"
+                        class="w-full border border-gray-300 rounded-lg p-2 text-sm"
+                        placeholder="Brief, specific question...">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-app-text mb-1">Details</label>
+                    <textarea id="editQuestionBody" class="w-full border border-gray-300 rounded-lg p-2 text-sm"
+                        rows="4" placeholder="Provide context and details..."></textarea>
+                </div>
+                <button onclick="updateQuestion()"
+                    class="w-full bg-app-blue text-white py-2 rounded-lg font-medium hover:bg-app-blue/90 transition">
+                    Update Question
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Chat Modal -->
+    <div id="chatModal" class="modal-backdrop" onclick="closeChatModal()">
+        <div class="modal-content max-w-[400px]" onclick="event.stopPropagation()"
+            style="height: 600px; max-height: 85vh; display: flex; flex-direction: column;">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-bold text-app-text" id="chatForumName">Group Chat</h2>
+                <button onclick="closeChatModal()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                    <i data-lucide="x" class="w-6 h-6 text-gray-600"></i>
+                </button>
+            </div>
+            <div id="chatMessages" class="flex-grow overflow-y-auto p-4 space-y-3 bg-gray-50"
+                style="flex: 1; overflow-y: auto;">
+                <!-- Messages will be dynamically inserted -->
+            </div>
+            <div class="p-4 border-t border-gray-200 bg-white">
+                <div class="flex space-x-2">
+                    <input id="chatInput" type="text" class="flex-grow border border-gray-300 rounded-lg p-2 text-sm"
+                        placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()"
+                        class="bg-app-blue text-white px-4 py-2 rounded-lg hover:bg-app-blue/90 transition">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Notification Popup -->
+    <div class="notification-backdrop" id="notificationBackdrop" onclick="closeNotification()"></div>
+    <div class="notification-popup" id="successNotification">
+        <div class="icon-wrapper">
+            <i data-lucide="check-circle" class="w-12 h-12 text-white" stroke-width="2.5"></i>
+        </div>
+        <h3 id="notificationTitle">Success!</h3>
+        <p id="notificationMessage">Action completed successfully</p>
+        <button onclick="closeNotification()">Got it!</button>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div class="confirmation-dialog" id="confirmationDialog">
+        <div class="confirmation-content">
+            <div class="confirmation-header">
+                <div class="confirmation-icon">
+                    <i data-lucide="alert-circle" class="w-8 h-8 text-white" stroke-width="2.5"></i>
+                </div>
+                <div>
+                    <h3 class="confirmation-title">Leave Forum?</h3>
+                </div>
+            </div>
+            <p class="confirmation-message" id="confirmationMessage">
+                Are you sure you want to leave this forum? You'll need to rejoin to access the group chat again.
+            </p>
+            <div class="confirmation-actions">
+                <button class="btn-cancel" onclick="closeConfirmation()">Cancel</button>
+                <button class="btn-confirm" id="confirmButton" onclick="confirmLeave()">Leave Forum</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA & STORAGE =====
+
+        let currentQuestionId = null;
+        let currentForumId = null;
+
+        // Initialize with example data
+        function initializeData() {
+            if (!localStorage.getItem('communityQuestions')) {
+                const exampleQuestions = [
+                    {
+                        id: 'q1',
+                        author: 'Sarah Chen',
+                        timestamp: new Date(Date.now() - 7200000).toISOString(),
+                        title: 'How do I request screen reader accommodations for remote interviews?',
+                        body: 'I have an upcoming interview and need to use JAWS. What\'s the best way to communicate this to the employer without seeming demanding?',
+                        replies: [
+                            {
+                                author: 'Marcus Rodriguez',
+                                timestamp: new Date(Date.now() - 3600000).toISOString(),
+                                text: 'Send an email 2-3 days before! Just be direct: "I use JAWS screen reader software. Could you ensure the interview platform is compatible?" Most companies appreciate the heads-up.'
+                            },
+                            {
+                                author: 'Jennifer Lee',
+                                timestamp: new Date(Date.now() - 2700000).toISOString(),
+                                text: 'Also mention you\'re happy to test the setup beforehand! Shows professionalism and gives them confidence. I\'ve done this 5+ times and employers always appreciated it. 👍'
+                            },
+                            {
+                                author: 'Alex Thompson',
+                                timestamp: new Date(Date.now() - 1200000).toISOString(),
+                                text: 'Pro tip: Ask them to share interview questions via email beforehand if possible. This helped me prep better and the company was totally fine with it!'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'q2',
+                        author: 'David Kim',
+                        timestamp: new Date(Date.now() - 86400000).toISOString(),
+                        title: 'Best industries for wheelchair users working remotely?',
+                        body: 'Looking for career advice on remote-friendly industries that actively hire people with mobility disabilities.',
+                        replies: [
+                            {
+                                author: 'Maria Santos',
+                                timestamp: new Date(Date.now() - 72000000).toISOString(),
+                                text: 'Tech companies are really good! Many have strong accessibility programs. I work at a software company and they\'ve been incredibly accommodating.'
+                            }
+                        ]
+                    }
+                ];
+                localStorage.setItem('communityQuestions', JSON.stringify(exampleQuestions));
+            }
+
+            if (!localStorage.getItem('forumMessages')) {
+                const exampleMessages = {
+                    mobility: [
+                        {
+                            author: 'John Miller',
+                            timestamp: new Date(Date.now() - 3600000).toISOString(),
+                            text: 'Hey everyone! Just joined this forum. Excited to connect!'
+                        },
+                        {
+                            author: 'Lisa Chang',
+                            timestamp: new Date(Date.now() - 1800000).toISOString(),
+                            text: 'Welcome John! We\'re here to support each other. 🎉'
+                        }
+                    ],
+                    hearing: [],
+                    visual: [
+                        {
+                            author: 'Robert Taylor',
+                            timestamp: new Date(Date.now() - 7200000).toISOString(),
+                            text: 'Anyone have experience with the latest NVDA updates?'
+                        }
+                    ],
+                    cognitive: []
+                };
+                localStorage.setItem('forumMessages', JSON.stringify(exampleMessages));
+            }
+        }
+
+        function loadQuestions() {
+            const stored = localStorage.getItem('communityQuestions');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveQuestions(questions) {
+            localStorage.setItem('communityQuestions', JSON.stringify(questions));
+        }
+
+        function loadForumMessages() {
+            const stored = localStorage.getItem('forumMessages');
+            return stored ? JSON.parse(stored) : { mobility: [], hearing: [], visual: [], cognitive: [] };
+        }
+
+        function saveForumMessages(messages) {
+            localStorage.setItem('forumMessages', JSON.stringify(messages));
+        }
+
+        function loadJoinedForums() {
+            const stored = localStorage.getItem('joinedForums');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveJoinedForums(forums) {
+            localStorage.setItem('joinedForums', JSON.stringify(forums));
+        }
+
+        // ===== Q&A FUNCTIONS =====
+
+        function formatTimestamp(isoString) {
+            const date = new Date(isoString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 60) return `${diffMins} min ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+            return date.toLocaleDateString();
+        }
+
+        function renderQuestions() {
+            const questions = loadQuestions();
+            const container = document.getElementById('questionsContainer');
+
+            if (questions.length === 0) {
+                container.innerHTML = '<p class="text-sm text-app-subtext text-center py-4">No questions yet. Be the first to ask!</p>';
+                return;
+            }
+
+            container.innerHTML = questions.map(q => `
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 p-4 space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-app-blue/20 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="user" class="w-5 h-5 text-app-blue"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-bold text-app-text text-sm">${q.author}</span>
+                                    <span class="text-xs text-app-subtext">${formatTimestamp(q.timestamp)}</span>
+                                </div>
+                                ${q.author === 'You' ? `
+                                <div class="question-actions">
+                                    <button onclick="editQuestion('${q.id}')" class="action-btn action-btn-edit" title="Edit question">
+                                        <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteQuestion('${q.id}')" class="action-btn action-btn-delete" title="Delete question">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                ` : ''}
+                            </div>
+                            <p class="text-base text-app-text font-semibold mb-2">${q.title}</p>
+                            <p class="text-sm text-app-subtext">${q.body}</p>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <button onclick="openAnswerModal('${q.id}')" class="text-xs text-app-blue hover:text-app-blue/80 font-medium">
+                                    <i data-lucide="message-square" class="w-4 h-4 inline"></i> ${q.replies.length} Replies
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    ${q.replies.length > 0 ? `
+                    <div class="ml-12 space-y-3 border-l-2 border-gray-200 pl-4">
+                        ${q.replies.map((r, index) => `
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-app-success/20 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="user" class="w-4 h-4 text-app-success"></i>
+                                </div>
+                                <div class="flex-grow">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="font-bold text-app-text text-sm">${r.author}</span>
+                                            <span class="text-xs text-app-subtext">${formatTimestamp(r.timestamp)}</span>
+                                        </div>
+                                        ${r.author === 'You' ? `
+                                        <button onclick="deleteReply('${q.id}', ${index})" class="action-btn action-btn-delete" title="Delete reply">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                        ` : ''}
+                                    </div>
+                                    <p class="text-sm text-app-text">${r.text}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function openAskQuestionModal() {
+            document.getElementById('askQuestionModal').classList.add('active');
+            document.getElementById('questionTitle').value = '';
+            document.getElementById('questionBody').value = '';
+            lucide.createIcons();
+        }
+
+        function closeAskQuestionModal() {
+            document.getElementById('askQuestionModal').classList.remove('active');
+        }
+
+        function submitQuestion() {
+            const title = document.getElementById('questionTitle').value.trim();
+            const body = document.getElementById('questionBody').value.trim();
+
+            if (!title || !body) {
+                alert('Please fill in both title and details!');
+                return;
+            }
+
+            const questions = loadQuestions();
+            const newQuestion = {
+                id: 'q' + Date.now(),
+                author: 'You',
+                timestamp: new Date().toISOString(),
+                title: title,
+                body: body,
+                replies: []
+            };
+
+            questions.unshift(newQuestion);
+            saveQuestions(questions);
+            renderQuestions();
+            closeAskQuestionModal();
+            showNotification('Question Posted', '✅ Your question has been posted successfully!');
+        }
+
+        function openAnswerModal(questionId) {
+            currentQuestionId = questionId;
+            document.getElementById('answerQuestionModal').classList.add('active');
+            document.getElementById('answerText').value = '';
+            lucide.createIcons();
+        }
+
+        function closeAnswerModal() {
+            document.getElementById('answerQuestionModal').classList.remove('active');
+            currentQuestionId = null;
+        }
+
+        function submitAnswer() {
+            const text = document.getElementById('answerText').value.trim();
+
+            if (!text) {
+                alert('Please write your answer!');
+                return;
+            }
+
+            const questions = loadQuestions();
+            const question = questions.find(q => q.id === currentQuestionId);
+
+            if (question) {
+                question.replies.push({
+                    author: 'You',
+                    timestamp: new Date().toISOString(),
+                    text: text
+                });
+                saveQuestions(questions);
+                renderQuestions();
+                closeAnswerModal();
+                showNotification('Answer Posted', '✅ Your answer has been posted successfully!');
+            }
+        }
+
+        // ===== EDIT & DELETE QUESTION FUNCTIONS =====
+
+        let currentEditQuestionId = null;
+
+        function editQuestion(questionId) {
+            const questions = loadQuestions();
+            const question = questions.find(q => q.id === questionId);
+
+            if (!question) return;
+
+            currentEditQuestionId = questionId;
+            document.getElementById('editQuestionTitle').value = question.title;
+            document.getElementById('editQuestionBody').value = question.body;
+            document.getElementById('editQuestionModal').classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closeEditQuestionModal() {
+            document.getElementById('editQuestionModal').classList.remove('active');
+            currentEditQuestionId = null;
+        }
+
+        function updateQuestion() {
+            const title = document.getElementById('editQuestionTitle').value.trim();
+            const body = document.getElementById('editQuestionBody').value.trim();
+
+            if (!title || !body) {
+                alert('Please fill in both title and details!');
+                return;
+            }
+
+            const questions = loadQuestions();
+            const question = questions.find(q => q.id === currentEditQuestionId);
+
+            if (question) {
+                question.title = title;
+                question.body = body;
+                question.timestamp = new Date().toISOString();
+
+                saveQuestions(questions);
+                renderQuestions();
+                closeEditQuestionModal();
+                showNotification('Question Updated!', '✅ Your question has been updated successfully!');
+            }
+        }
+
+        let pendingDeleteQuestionId = null;
+
+        function deleteQuestion(questionId) {
+            pendingDeleteQuestionId = questionId;
+            const questions = loadQuestions();
+            const question = questions.find(q => q.id === questionId);
+
+            if (!question) return;
+
+            const dialog = document.getElementById('confirmationDialog');
+            const message = document.getElementById('confirmationMessage');
+            const title = dialog.querySelector('.confirmation-title');
+            const confirmBtn = document.getElementById('confirmButton');
+
+            title.textContent = 'Delete Question?';
+            message.textContent = `Are you sure you want to delete this question? This action cannot be undone and will also delete all ${question.replies.length} ${question.replies.length === 1 ? 'reply' : 'replies'}.`;
+            confirmBtn.textContent = 'Delete Question';
+            confirmBtn.onclick = confirmDeleteQuestion;
+
+            dialog.classList.add('show');
+            lucide.createIcons();
+        }
+
+        function confirmDeleteQuestion() {
+            if (pendingDeleteQuestionId) {
+                const questions = loadQuestions();
+                const index = questions.findIndex(q => q.id === pendingDeleteQuestionId);
+
+                if (index !== -1) {
+                    questions.splice(index, 1);
+                    saveQuestions(questions);
+                    renderQuestions();
+                    showNotification('Question Deleted', '✅ Your question has been deleted successfully.');
+                }
+
+                closeConfirmation();
+                pendingDeleteQuestionId = null;
+            }
+        }
+
+        // Delete Reply Functions
+        let pendingDeleteReply = null;
+
+        function deleteReply(questionId, replyIndex) {
+            pendingDeleteReply = { questionId, replyIndex };
+            const questions = loadQuestions();
+            const question = questions.find(q => q.id === questionId);
+
+            if (!question || !question.replies[replyIndex]) return;
+
+            const dialog = document.getElementById('confirmationDialog');
+            const message = document.getElementById('confirmationMessage');
+            const title = dialog.querySelector('.confirmation-title');
+            const confirmBtn = document.getElementById('confirmButton');
+
+            title.textContent = 'Delete Reply?';
+            message.textContent = 'Are you sure you want to delete this reply? This action cannot be undone.';
+            confirmBtn.textContent = 'Delete Reply';
+            confirmBtn.onclick = confirmDeleteReply;
+
+            dialog.classList.add('show');
+            lucide.createIcons();
+        }
+
+        function confirmDeleteReply() {
+            if (pendingDeleteReply) {
+                const { questionId, replyIndex } = pendingDeleteReply;
+                const questions = loadQuestions();
+                const question = questions.find(q => q.id === questionId);
+
+                if (question && question.replies[replyIndex]) {
+                    question.replies.splice(replyIndex, 1);
+                    saveQuestions(questions);
+                    renderQuestions();
+                    showNotification('Reply Deleted', '✅ Your reply has been deleted successfully.');
+                }
+
+                closeConfirmation();
+                pendingDeleteReply = null;
+            }
+        }
+
+        // ===== FORUM FUNCTIONS =====
+
+        function getForumName(forumId) {
+            const names = {
+                'mobility': 'Mobility Support',
+                'hearing': 'Hearing Support',
+                'visual': 'Visual Support',
+                'cognitive': 'Cognitive/Neuro Support'
+            };
+            return names[forumId] || forumId;
+        }
+
+        let pendingForumAction = null;
+
+        function toggleForum(forumId) {
+            const joinedForums = loadJoinedForums();
+
+            if (joinedForums.includes(forumId)) {
+                // Show confirmation dialog before leaving
+                pendingForumAction = forumId;
+                showConfirmation(forumId);
+            } else {
+                // Join forum immediately
+                joinForum(forumId);
+            }
+        }
+
+        function joinForum(forumId) {
+            const joinedForums = loadJoinedForums();
+            joinedForums.push(forumId);
+
+            const forumCard = document.getElementById(`forum-${forumId}`);
+            const button = forumCard.querySelector('.join-btn');
+            const icon = forumCard.querySelector('[data-lucide]');
+
+            forumCard.classList.remove('border-app-blue');
+            forumCard.classList.add('border-app-success');
+            button.classList.remove('bg-app-blue', 'hover:bg-app-blue/90');
+            button.classList.add('bg-app-success', 'hover:bg-app-success/90');
+            button.textContent = 'Joined';
+            icon.classList.remove('text-app-blue');
+            icon.classList.add('text-app-success');
+
+            saveJoinedForums(joinedForums);
+            lucide.createIcons();
+
+            // Show success notification
+            showNotification('Successfully Joined!', `✅ Successfully joined the ${getForumName(forumId)} group chat!`);
+        }
+
+        function leaveForum(forumId) {
+            const joinedForums = loadJoinedForums();
+            const index = joinedForums.indexOf(forumId);
+            joinedForums.splice(index, 1);
+
+            const forumCard = document.getElementById(`forum-${forumId}`);
+            const button = forumCard.querySelector('.join-btn');
+            const icon = forumCard.querySelector('[data-lucide]');
+
+            forumCard.classList.remove('border-app-success');
+            forumCard.classList.add('border-app-blue');
+            button.classList.remove('bg-app-success', 'hover:bg-app-success/90');
+            button.classList.add('bg-app-blue', 'hover:bg-app-blue/90');
+            button.textContent = 'Join';
+            icon.classList.remove('text-app-success');
+            icon.classList.add('text-app-blue');
+
+            saveJoinedForums(joinedForums);
+            lucide.createIcons();
+        }
+
+        // Notification functions
+        function showNotification(title, message, type = 'success') {
+            const notification = document.getElementById('successNotification');
+            const backdrop = document.getElementById('notificationBackdrop');
+            const titleEl = document.getElementById('notificationTitle');
+            const messageEl = document.getElementById('notificationMessage');
+            const iconWrapper = notification.querySelector('.icon-wrapper');
+
+            // Look for i or svg element (Lucide replaces i with svg)
+            let icon = iconWrapper.querySelector('i') || iconWrapper.querySelector('svg');
+
+            // If no icon exists, recreate it
+            if (!icon) {
+                iconWrapper.innerHTML = '<i data-lucide="check-circle" class="w-12 h-12 text-white" stroke-width="2.5"></i>';
+                icon = iconWrapper.querySelector('i');
+            }
+
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+
+            // Update styling based on type
+            if (type === 'warning') {
+                notification.classList.add('warning');
+                icon.setAttribute('data-lucide', 'alert-circle');
+            } else {
+                notification.classList.remove('warning');
+                icon.setAttribute('data-lucide', 'check-circle');
+            }
+
+            backdrop.classList.add('show');
+            notification.classList.add('show');
+            lucide.createIcons();
+
+            // Auto-close after 3 seconds
+            setTimeout(() => {
+                closeNotification();
+            }, 3000);
+        }
+
+        function closeNotification() {
+            const notification = document.getElementById('successNotification');
+            const backdrop = document.getElementById('notificationBackdrop');
+
+            notification.classList.remove('show');
+            backdrop.classList.remove('show');
+        }
+
+        // Confirmation dialog functions
+        function showConfirmation(forumId) {
+            const dialog = document.getElementById('confirmationDialog');
+            const message = document.getElementById('confirmationMessage');
+
+            message.textContent = `Are you sure you want to leave the ${getForumName(forumId)} forum ? You'll need to rejoin to access the group chat again.`;
+
+            dialog.classList.add('show');
+            lucide.createIcons();
+        }
+
+        function closeConfirmation() {
+            const dialog = document.getElementById('confirmationDialog');
+            dialog.classList.remove('show');
+            pendingForumAction = null;
+        }
+
+        function confirmLeave() {
+            if (pendingForumAction) {
+                leaveForum(pendingForumAction);
+                closeConfirmation();
+            }
+        }
+
+        function initializeForums() {
+            const joinedForums = loadJoinedForums();
+
+            joinedForums.forEach(forumId => {
+                const forumCard = document.getElementById(`forum-${forumId}`);
+                if (forumCard) {
+                    const button = forumCard.querySelector('.join-btn');
+                    const icon = forumCard.querySelector('[data-lucide]');
+
+                    forumCard.classList.remove('border-app-blue');
+                    forumCard.classList.add('border-app-success');
+                    button.classList.remove('bg-app-blue', 'hover:bg-app-blue/90');
+                    button.classList.add('bg-app-success', 'hover:bg-app-success/90');
+                    button.textContent = 'Joined';
+                    icon.classList.remove('text-app-blue');
+                    icon.classList.add('text-app-success');
+                }
+            });
+
+            lucide.createIcons();
+        }
+
+        function handleForumClick(forumId) {
+            const joinedForums = loadJoinedForums();
+
+            if (joinedForums.includes(forumId)) {
+                openChatModal(forumId);
+            } else {
+                showNotification('Join Required', `Please join the ${getForumName(forumId)} forum first to access the group chat!`, 'warning');
+            }
+        }
+
+        // ===== CHAT FUNCTIONS =====
+
+        function openChatModal(forumId) {
+            currentForumId = forumId;
+            document.getElementById('chatForumName').textContent = getForumName(forumId) + ' Chat';
+            document.getElementById('chatModal').classList.add('active');
+            renderChatMessages(forumId);
+            document.getElementById('chatInput').value = '';
+            lucide.createIcons();
+
+            // Scroll to bottom
+            setTimeout(() => {
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        }
+
+        function closeChatModal() {
+            document.getElementById('chatModal').classList.remove('active');
+            currentForumId = null;
+        }
+
+        function renderChatMessages(forumId) {
+            const allMessages = loadForumMessages();
+            const messages = allMessages[forumId] || [];
+            const container = document.getElementById('chatMessages');
+
+            if (messages.length === 0) {
+                container.innerHTML = '<p class="text-sm text-app-subtext text-center py-4">No messages yet. Start the conversation!</p>';
+                return;
+            }
+
+            container.innerHTML = messages.map(m => `
+                <div class="flex items-start space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-app-blue/20 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="user" class="w-4 h-4 text-app-blue"></i>
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="font-bold text-app-text text-sm">${m.author}</span>
+                            <span class="text-xs text-app-subtext">${formatTimestamp(m.timestamp)}</span>
+                        </div>
+                        <p class="text-sm text-app-text bg-white p-2 rounded-lg">${m.text}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+
+            if (!text || !currentForumId) return;
+
+            const allMessages = loadForumMessages();
+            if (!allMessages[currentForumId]) {
+                allMessages[currentForumId] = [];
+            }
+
+            allMessages[currentForumId].push({
+                author: 'You',
+                timestamp: new Date().toISOString(),
+                text: text
+            });
+
+            saveForumMessages(allMessages);
+            renderChatMessages(currentForumId);
+            input.value = '';
+
+            // Scroll to bottom
+            setTimeout(() => {
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        }
+
+        // ===== INITIALIZATION =====
+
+        lucide.createIcons();
+
+        document.querySelectorAll('a, button').forEach(el => {
+            if (el.getAttribute('tabindex') === null) {
+                el.setAttribute('tabindex', '0');
+            }
+        });
+
+        initializeData();
+        renderQuestions();
+        initializeForums();
+
+        window.onload = function () {
+            lucide.createIcons();
+        };
+    </script>
+
+</body>
+
+</html>

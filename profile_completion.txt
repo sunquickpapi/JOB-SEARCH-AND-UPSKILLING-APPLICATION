@@ -1,0 +1,193 @@
+                showStatusModal(true, 'Letter Added!', 'A new application letter has been created.');
+            }
+
+            function deleteLetter() {
+                const letters = getLetters();
+                if (letters.length === 1) {
+                    showStatusModal(false, 'Cannot Delete', 'You must have at least one application letter.');
+                    return;
+                }
+                const select = document.getElementById('letterSelect');
+                const index = parseInt(select.value);
+                letters.splice(index, 1);
+                setLetters(letters);
+                renderLetterDropdown();
+                loadSelectedLetter();
+                showStatusModal(true, 'Letter Deleted', 'The application letter has been removed.');
+            }
+
+            function openFeedbackModal(event) {
+                event.preventDefault();
+                document.getElementById('feedbackType').value ='general';
+                document.getElementById('feedbackMessage').value = '';
+                feedbackModal.classList.remove('hidden');
+                feedbackModal.classList.add('flex');
+                appFrame.setAttribute('aria-hidden', 'true');
+            }
+
+            function closeFeedbackModal() {
+                feedbackModal.classList.remove('flex');
+                feedbackModal.classList.add('hidden');
+                appFrame.setAttribute('aria-hidden', 'false');
+            }
+
+            feedbackForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const type = document.getElementById('feedbackType').value;
+                const message = document.getElementById('feedbackMessage').value.trim();
+                if (!message) {
+                    showStatusModal(false, 'Missing Information', 'Please enter your feedback message.');
+                    return;
+                }
+                const feedback = JSON.parse(localStorage.getItem('userFeedback') || '[]');
+                feedback.push({ id: 'fb_' + Date.now(), type: type, message: message, timestamp: new Date().toISOString() });
+                localStorage.setItem('userFeedback', JSON.stringify(feedback));
+                closeFeedbackModal();
+                showStatusModal(true, 'Thank You!', 'Your feedback has been submitted successfully. We appreciate your input!');
+            });
+
+            function showStatusModal(isSuccess, title, message) {
+                const statusIconContainer = document.getElementById('statusIconContainer');
+                const statusTitle = document.getElementById('statusTitle');
+                const statusMessage = document.getElementById('statusMessage');
+                const color = isSuccess ? 'text-app-success' : 'text-app-error';
+                const iconHtml = isSuccess ? '<i data-lucide="check-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>' : '<i data-lucide="x-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>';
+                statusIconContainer.innerHTML = iconHtml;
+                lucide.createIcons();
+                statusTitle.textContent = title;
+                statusMessage.textContent = message;
+                statusModal.classList.remove('hidden');
+                statusModal.classList.add('flex');
+                appFrame.setAttribute('aria-hidden', 'true');
+            }
+
+            function closeStatusModal() {
+                statusModal.classList.remove('flex');
+                statusModal.classList.add('hidden');
+                appFrame.setAttribute('aria-hidden', 'false');
+            }
+
+            function openEditModal() {
+                const data = getProfileData();
+                document.getElementById('editName').value = data.name;
+                document.getElementById('editEmail').value = data.email;
+                document.getElementById('editPhone').value = data.phone;
+                document.getElementById('editLocation').value = data.location;
+                editProfileModal.classList.remove('hidden');
+                editProfileModal.classList.add('flex');
+                appFrame.setAttribute('aria-hidden', 'true');
+            }
+
+            function closeEditModal() {
+                editProfileModal.classList.remove('flex');
+                editProfileModal.classList.add('hidden');
+                appFrame.setAttribute('aria-hidden', 'false');
+            }
+
+            function saveProfileChanges(event) {
+                event.preventDefault();
+                const name = document.getElementById('editName').value.trim();
+                const email = document.getElementById('editEmail').value.trim();
+                const phone = document.getElementById('editPhone').value.trim();
+                const location = document.getElementById('editLocation').value.trim();
+                if (!name || !email || !phone || !location) {
+                    showStatusModal(false, 'Save Failed', 'All profile fields must be filled out.');
+                    return;
+                }
+                const newProfileData = { name, email, phone, location };
+                setProfileData(newProfileData);
+                closeEditModal();
+                showStatusModal(true, 'Profile Saved!', 'Your changes have been successfully updated.');
+                
+                try {
+                    const channel = new BroadcastChannel('profileChannel');
+                    channel.postMessage({ type: 'profileUpdate', profile: newProfileData });
+                    channel.close();
+                } catch (e) {}
+            }
+
+            editProfileForm.addEventListener('submit', saveProfileChanges);
+
+            function openLogoutModal(event) {
+                event.preventDefault();
+                logoutModal.classList.remove('hidden');
+                logoutModal.classList.add('flex');
+                appFrame.setAttribute('aria-hidden', 'true');
+            }
+
+            function closeLogoutModal() {
+                logoutModal.classList.remove('flex');
+                logoutModal.classList.add('hidden');
+                appFrame.setAttribute('aria-hidden', 'false');
+            }
+
+            function confirmLogout() {
+                localStorage.removeItem('jobseekProfile');
+                window.location.href = 'signin.html';
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                loadProfileData();
+                renderDisabilityBadges();
+                updateApplicationCount();
+                updateSavedJobsDisplay();
+                lucide.createIcons();
+            });
+
+            function updateApplicationCount() {
+                const countElement = document.getElementById('profileApplicationCount');
+                if (countElement) {
+                    const count = localStorage.getItem('applicationsSent');
+                    if (count !== null) {
+                        countElement.textContent = count;
+                    } else {
+                        localStorage.setItem('applicationsSent', '7');
+                        countElement.textContent = '7';
+                    }
+                }
+            }
+
+            function updateSavedJobsDisplay() {
+                const count = localStorage.getItem('savedJobsCount') || '0';
+                const element = document.getElementById('profileSavedJobsCount');
+                if (element) {
+                    element.textContent = count;
+                }
+            }
+
+            window.addEventListener('storage', function (e) {
+                if (e.key === 'applicationsSent') {
+                    updateApplicationCount();
+                }
+                if (e.key === 'savedJobsCount') {
+                    updateSavedJobsDisplay();
+                }
+                if (e.key === 'userDisabilities') {
+                    renderDisabilityBadges();
+                }
+                if (e.key === 'jobseekProfile') {
+                    loadProfileData();
+                }
+            });
+
+            try {
+                const channel = new BroadcastChannel('savedJobsChannel');
+                channel.addEventListener('message', function (event) {
+                    if (event.data.type === 'savedJobsUpdate') {
+                        updateSavedJobsDisplay();
+                    }
+                });
+            } catch (e) {
+                console.log('BroadcastChannel not supported, using localStorage only');
+            }
+
+            document.querySelectorAll('a, button').forEach(el => {
+                if (el.getAttribute('tabindex') === null) {
+                    el.setAttribute('tabindex', '0');
+                }
+            });
+        </script>
+
+    </body>
+
+    </html>

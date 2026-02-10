@@ -1,0 +1,79 @@
+
+        // --- Profile Edit Functions ---
+        function openEditModal() {
+            const data = getProfileData();
+            document.getElementById('editName').value = data.name;
+            document.getElementById('editEmail').value = data.email;
+            document.getElementById('editPhone').value = data.phone;
+            document.getElementById('editLocation').value = data.location;
+            editProfileModal.classList.remove('hidden');
+            editProfileModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeEditModal() {
+            editProfileModal.classList.remove('flex');
+            editProfileModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        function saveProfileChanges(event) {
+            event.preventDefault();
+            const name = document.getElementById('editName').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const phone = document.getElementById('editPhone').value.trim();
+            const location = document.getElementById('editLocation').value.trim();
+            
+            if (!name || !email || !phone || !location) {
+                alert('All fields are required');
+                return;
+            }
+            
+            const newProfileData = { name, email, phone, location };
+            setProfileData(newProfileData);
+            loadProfileData();
+            closeEditModal();
+            
+            // Broadcast profile update to other pages
+            try {
+                const channel = new BroadcastChannel('profileChannel');
+                channel.postMessage({ type: 'profileUpdate', profile: newProfileData });
+                channel.close();
+            } catch (e) {
+                console.log('BroadcastChannel not supported');
+            }
+            
+            alert('Profile updated successfully!');
+        }
+
+        // Attach event listener to edit profile form
+        if (editProfileForm) {
+            editProfileForm.addEventListener('submit', saveProfileChanges);
+        }
+
+        // --- Logout Functions ---
+        function openLogoutModal(event) {
+            event.preventDefault();
+            logoutModal.classList.remove('hidden');
+            logoutModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeLogoutModal() {
+            logoutModal.classList.remove('flex');
+            logoutModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        function confirmLogout() {
+            localStorage.clear();
+            window.location.href = 'signin.html';
+        }
+
+        // Initialize Lucide icons on DOM ready
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            loadProfileData();
+            renderDisabilityBadges();
+        });
+

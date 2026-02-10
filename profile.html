@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobSeek User Profile</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/lucide.min.js"></script>
+    <!-- Load Accessibility Module -->
+    <link rel="stylesheet" href="accessibility-highcontrast.css">
+    <script src="accessibility.js"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#0072B2', // Blue (Colorblind-friendly)
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-accent': '#D55E00', // Profile Accent
+                        'app-success': '#009E73',
+                        'app-tag': '#E1ECF4',
+                        'app-error': '#CC79A7',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Load Accessibility Module -->
+    <link rel="stylesheet" href="accessibility-highcontrast.css">
+    <script src="accessibility.js"></script>
+    <style>
+        /* Responsive body layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Responsive container - adapts to all screen sizes */
+        .phone-frame {
+            width: 100%;
+            min-height: 100vh;
+            max-width: 100%;
+            background-color: #F5F7FA;
+        }
+
+        /* Tablet and up: constrain width for better readability */
+        @media (min-width: 768px) {
+            body {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .phone-frame {
+                max-width: 768px;
+                min-height: auto;
+                border-radius: 1.5rem;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        /* Desktop: wider layout */
+        @media (min-width: 1024px) {
+            .phone-frame {
+                max-width: 1200px;
+            }
+        }
+
+        .large-text {
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+
+        [data-lucide] {
+            stroke-width: 2.5;
+        }
+
+        /* Enhanced header with gradient */
+        header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+        }
+
+        /* Profile card with gradient border */
+        .profile-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: none !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0072B2 0%, #009E73 100%);
+        }
+
+        /* Avatar with gradient and animation */
+        .avatar-circle {
+            background: linear-gradient(135deg, #0072B2 0%, #009E73 100%);
+            box-shadow: 0 4px 15px rgba(0, 114, 178, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .avatar-circle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 114, 178, 0.4);
+        }
+
+        /* Info sections with enhanced design */
+        .info-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .info-section:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #F5F7FA;
+            transition: all 0.2s ease;
+        }
+
+        .info-row:hover {
+            background: linear-gradient(90deg, transparent 0%, #F5F7FA 50%, transparent 100%);
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+            border-radius: 8px;
+        }
+
+        /* Section headers with gradient text */
+        .section-header {
+            background: linear-gradient(135deg, #1F2937 0%, #4B5563 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        /* Enhanced buttons */
+        .edit-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .edit-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(213, 94, 0, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .edit-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Disability badges with gradient */
+        .disability-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #E1ECF4 0%, #D1E7F5 100%);
+            color: #0072B2;
+            box-shadow: 0 2px 4px rgba(0, 114, 178, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .disability-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 114, 178, 0.2);
+        }
+
+        /* Modal specific styles */
+        .modal-overlay {
+            z-index: 50;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            z-index: 60;
+            animation: modalSlideIn 0.3s ease-out;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* PDF viewer enhancement */
+        .pdf-viewer {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            transition: all 0.3s ease;
+        }
+
+        .pdf-viewer:hover {
+            border-color: #0072B2;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        /* Enhanced icon styling */
+        .icon-accent {
+            transition: all 0.3s ease;
+        }
+
+        .icon-accent:hover {
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        /* Stat numbers with gradient */
+        .stat-number {
+            background: linear-gradient(135deg, #0072B2 0%, #009E73 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        /* Bottom navigation enhancement */
+        footer {
+            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%) !important;
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1), 0 -2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+        }
+
+        footer a,
+        footer button {
+            transition: all 0.3s ease;
+        }
+
+        footer a:hover,
+        footer button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Form inputs enhancement */
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        select,
+        textarea {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #0072B2;
+            box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Checkbox enhancement */
+        input[type="checkbox"] {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="checkbox"]:checked {
+            background: linear-gradient(135deg, #0072B2 0%, #009E73 100%);
+        }
+
+        /* Button enhancements */
+        button {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Smooth scrolling */
+        main {
+            scroll-behavior: smooth;
+        }
+
+        /* Loading animation for icons */
+        @keyframes iconPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Hover effect for clickable rows */
+        .clickable-row {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .clickable-row:active {
+            transform: scale(0.99);
+        }
+
+        /* Gradient text for important info */
+        .gradient-text {
+            background: linear-gradient(135deg, #0072B2 0%, #009E73 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Card hover glow effect */
+        @keyframes cardGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+
+            50% {
+                box-shadow: 0 10px 15px -3px rgba(0, 114, 178, 0.2), 0 4px 6px -2px rgba(0, 114, 178, 0.1);
+            }
+        }
+
+        /* Accessibility - maintain focus visibility */
+        *:focus-visible {
+            outline: 3px solid #0072B2;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Screen Wrapper (Simulates the phone frame/card) -->
+    <div class="phone-frame bg-app-light-gray shadow-2xl rounded-3xl overflow-hidden flex flex-col relative"
+        id="appFrame">
+
+        <!-- I. Top Navigation Bar -->
+        <header class="p-4 flex items-center justify-start bg-white shadow-sm sticky top-0 z-10" role="banner">
+            <!-- Back Button (Redirects to Dashboard) -->
+            <a href="mainpage.html" aria-label="Go back to Dashboard"
+                class="p-2 rounded-full hover:bg-gray-100 transition" tabindex="0">
+                <i data-lucide="chevron-left" class="w-6 h-6 text-app-text"></i>
+            </a>
+            <h1 class="text-xl font-bold text-app-text flex-grow text-center mr-8">My Profile</h1>
+        </header>
+
+
+        <!-- ARIA Live Region for Screen Reader Announcements -->
+        <div id="ariaLiveRegion" role="status" aria-live="polite" aria-atomic="true" class="sr-only"
+            style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;"></div>
+        <!-- Main Content Area -->
+        <main class="flex-grow overflow-y-auto p-4 pb-20 space-y-6" role="main">
+
+            <!-- II. User Summary and Avatar -->
+            <section class="p-6 profile-card rounded-xl shadow-lg">
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-20 h-20 avatar-circle rounded-full flex items-center justify-center text-2xl font-bold text-white large-text"
+                        id="avatarInitials">
+                        JD
+                    </div>
+                    <div class="flex-grow">
+                        <h2 class="text-2xl font-bold text-app-text large-text gradient-text" id="profileName">Jane P.
+                            Doe</h2>
+                        <p class="text-sm text-app-subtext mt-1">Joined May 2024</p>
+                    </div>
+                </div>
+                <!-- Disability Badges -->
+                <div id="disabilityBadges" class="flex flex-wrap gap-2 mb-3">
+                    <!-- Badges will be inserted by JavaScript -->
+                </div>
+                <button class="text-sm text-app-accent font-semibold hover:underline edit-button"
+                    onclick="openEditModal()">✏️ Edit
+                    Profile</button>
+            </section>
+
+            <!-- III. Personal Information -->
+            <section class="space-y-3">
+                <h2 class="text-lg font-semibold text-app-text large-text section-header flex items-center gap-2">
+                    <i data-lucide="mail" class="w-5 h-5 text-app-blue"></i>
+                    Contact Details
+                </h2>
+                <div class="info-section p-5 space-y-1">
+                    <div class="info-row">
+                        <span class="text-app-subtext">Email</span>
+                        <span class="text-app-text font-medium" id="profileEmail">jane.doe@example.com</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-app-subtext">Phone</span>
+                        <span class="text-app-text font-medium" id="profilePhone">(555) 555-1234</span>
+                    </div>
+                    <div class="info-row border-b-0">
+                        <span class="text-app-subtext">Location</span>
+                        <span class="text-app-text font-medium" id="profileLocation">Texas, USA</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- IV. Application and Career Data -->
+            <section class="space-y-3">
+                <h2 class="text-lg font-semibold text-app-text large-text section-header flex items-center gap-2">
+                    <i data-lucide="briefcase" class="w-5 h-5 text-app-blue"></i>
+                    Application Data
+                </h2>
+                <div class="info-section p-5 space-y-1">
+                    <a href="sentapplication.html" class="info-row clickable-row transition block" tabindex="0">
+                        <span class="text-app-text font-medium">Applications Sent</span>
+                        <span id="profileApplicationCount" class="stat-number text-2xl">7</span>
+                    </a>
+                    <a href="savedjobs.html" class="info-row clickable-row transition block" tabindex="0">
+                        <span class="text-app-text font-medium">Saved Jobs</span>
+                        <span id="profileSavedJobsCount" class="stat-number text-2xl">0</span>
+                    </a>
+                    <a href="#" onclick="openLetterModal(event)"
+                        class="info-row border-b-0 clickable-row transition block" tabindex="0">
+                        <span class="text-app-text font-medium flex items-center space-x-2">
+                            <i data-lucide="file-text" class="w-5 h-5 text-app-blue icon-accent"></i>
+                            <span>My Application Letter</span>
+                        </span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- V. Accessibility and General Settings -->
+            <section class="space-y-3">
+                <h2 class="text-lg font-semibold text-app-text large-text section-header flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-app-blue"></i>
+                    Settings & Support
+                </h2>
+                <div class="info-section p-5 space-y-1">
+
+                    <a href="#" onclick="openDisabilityModal(event)" class="info-row clickable-row transition block"
+                        tabindex="0">
+                        <span class="text-app-text font-medium flex items-center space-x-2">
+                            <i data-lucide="sliders" class="w-5 h-5 text-app-accent icon-accent" aria-hidden="true"></i>
+                            <span>Disability Profile & Filters</span>
+                        </span>
+                    </a>
+
+                    <a href="#" onclick="openFeedbackModal(event)" class="info-row clickable-row transition block"
+                        tabindex="0">
+                        <span class="text-app-text font-medium flex items-center space-x-2">
+                            <i data-lucide="message-circle" class="w-5 h-5 text-app-success icon-accent"
+                                aria-hidden="true"></i>
+                            <span>Send Feedback</span>
+                        </span>
+                    </a>
+
+                    <!-- LOG OUT BUTTON -->
+                    <a href="#" onclick="openLogoutModal(event)"
+                        class="info-row border-b-0 clickable-row transition block" tabindex="0">
+                        <span class="text-app-text font-medium flex items-center space-x-2">
+                            <i data-lucide="log-out" class="w-5 h-5 text-red-500 icon-accent" aria-hidden="true"></i>
+                            <span>Log Out</span>
+                        </span>
+                    </a>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- VI. Bottom Navigation Bar -->
+        <footer
+            class="fixed bottom-0 w-full md:max-w-[768px] lg:max-w-[1200px] bg-white border-t border-gray-200 shadow-2xl p-2 z-20"
+            role="navigation" aria-label="Main Navigation">
+            <nav class="flex justify-around items-center h-16">
+                <!-- Home -->
+                <a href="mainpage.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Home" tabindex="0">
+                    <i data-lucide="home" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </a>
+                <!-- Search -->
+                <a href="search.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Search Jobs" tabindex="0">
+                    <i data-lucide="search" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Search</span>
+                </a>
+                <!-- Training/Skills -->
+                <a href="skills.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Skills and Training" tabindex="0">
+                    <i data-lucide="rocket" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Skills</span>
+                </a>
+                <!-- Community -->
+                <a href="community.html"
+                    class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                    aria-label="Community Forum" tabindex="0">
+                    <i data-lucide="users" class="w-6 h-6" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Community</span>
+                </a>
+                <!-- Profile (Active) -->
+                <button class="flex flex-col items-center text-app-blue large-text" aria-label="User Profile"
+                    tabindex="0">
+                    <i data-lucide="user" class="w-6 h-6 fill-app-blue/20" aria-hidden="true"></i>
+                    <span class="text-xs font-medium">Profile</span>
+                </button>
+            </nav>
+        </footer>
+
+    </div>
+
+    <!-- START GENERAL STATUS MODAL (For Save/Error Messages) -->
+    <div id="statusModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="statusTitle">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm modal-content">
+            <div id="statusIconContainer" class="flex justify-center mb-4">
+                <!-- Icon will be inserted here -->
+            </div>
+            <h2 id="statusTitle" class="text-xl font-bold text-center mb-2 text-app-text"></h2>
+            <p id="statusMessage" class="text-sm text-app-subtext text-center mb-6"></p>
+            <button onclick="closeStatusModal()"
+                class="w-full bg-app-blue text-white font-bold py-3 rounded-xl hover:bg-app-blue/90 transition">
+                OK
+            </button>
+        </div>
+    </div>
+    <!-- END GENERAL STATUS MODAL -->
+
+    <!-- START PROFILE EDIT MODAL -->
+    <div id="editProfileModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="editProfileTitle">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+
+        <!-- Modal Content -->
+        <div
+            class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content overflow-y-auto max-h-[90%]">
+            <h2 id="editProfileTitle" class="text-xl font-bold text-app-text mb-4">Edit Profile</h2>
+            <form id="editProfileForm" class="space-y-4">
+
+                <div>
+                    <label for="editName" class="block text-sm font-medium text-app-text mb-1">Full Name</label>
+                    <input type="text" id="editName"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div>
+                    <label for="editEmail" class="block text-sm font-medium text-app-text mb-1">Email</label>
+                    <input type="email" id="editEmail"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div>
+                    <label for="editPhone" class="block text-sm font-medium text-app-text mb-1">Phone</label>
+                    <input type="tel" id="editPhone"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div>
+                    <label for="editLocation" class="block text-sm font-medium text-app-text mb-1">Location</label>
+                    <input type="text" id="editLocation"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div class="pt-4 space-y-2">
+                    <button type="submit"
+                        class="w-full bg-app-accent text-white font-bold py-3 rounded-xl hover:bg-app-accent/90 transition">
+                        Save Changes
+                    </button>
+                    <button type="button" onclick="closeEditModal()"
+                        class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- END PROFILE EDIT MODAL -->
+
+    <!-- START APPLICATION LETTER MODAL -->
+    <div id="letterModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="letterTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div
+            class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-2xl modal-content max-h-[90%] overflow-y-auto">
+            <h2 id="letterTitle" class="text-xl font-bold text-app-text mb-4">My Application Letter</h2>
+
+            <div class="mb-4">
+                <label for="letterSelect" class="block text-sm font-medium text-app-text mb-2">Select Letter:</label>
+                <select id="letterSelect" onchange="loadSelectedLetter()"
+                    class="w-full p-2 border border-gray-300 rounded-lg">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+
+            <div class="pdf-viewer mb-4">
+                <div class="p-6 text-center max-w-lg">
+                    <i data-lucide="file-text" class="w-16 h-16 text-app-blue mx-auto mb-4"></i>
+                    <h3 class="text-lg font-bold text-app-text mb-2" id="letterDisplayTitle">Application Letter</h3>
+                    <p class="text-sm text-app-subtext" id="letterDisplayContent">
+                        Your application letter content will appear here...
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="addNewLetter()"
+                    class="w-full bg-app-success text-white font-bold py-3 rounded-xl hover:bg-app-success/90 transition">
+                    <i data-lucide="plus" class="w-5 h-5 inline mr-2"></i> Add New Letter
+                </button>
+                <button onclick="deleteLetter()"
+                    class="w-full bg-app-error text-white font-bold py-3 rounded-xl hover:bg-app-error/90 transition">
+                    <i data-lucide="trash-2" class="w-5 h-5 inline mr-2"></i> Delete Current Letter
+                </button>
+                <button onclick="closeLetterModal()"
+                    class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- END APPLICATION LETTER MODAL -->
+
+    <!-- START DISABILITY PROFILE MODAL -->
+    <div id="disabilityProfileModal" class="hidden fixed inset-0 items-center justify-center modal-overlay"
+        role="dialog" aria-modal="true" aria-labelledby="disabilityModalTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+            <h2 id="disabilityModalTitle" class="text-xl font-bold text-app-blue mb-4">Your Disability Profile</h2>
+            <p class="text-sm text-app-subtext mb-4">Select your disability categories to personalize your job search
+                experience.</p>
+
+            <form id="disabilityForm" class="space-y-3 pb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="mobility" name="disabilityType" value="mobility"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="mobility" class="text-app-text font-medium">Mobility Impairment</label>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="hearing" name="disabilityType" value="hearing"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="hearing" class="text-app-text font-medium">Hearing Impairment</label>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="visual" name="disabilityType" value="visual"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="visual" class="text-app-text font-medium">Visual Impairment</label>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="cognitive" name="disabilityType" value="cognitive"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="cognitive" class="text-app-text font-medium">Neurodivergence/Cognitive</label>
+                </div>
+            </form>
+
+            <button onclick="saveDisabilityProfile()"
+                class="w-full bg-app-accent text-white font-bold py-3 rounded-xl mt-4 hover:bg-app-accent/90 transition">
+                Save Profile
+            </button>
+            <button onclick="closeDisabilityModal()"
+                class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl mt-2 hover:bg-gray-300 transition">
+                Cancel
+            </button>
+        </div>
+    </div>
+    <!-- END DISABILITY PROFILE MODAL -->
+
+    <!-- START FEEDBACK MODAL -->
+    <div id="feedbackModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="feedbackTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+            <h2 id="feedbackTitle" class="text-xl font-bold text-app-text mb-4">Send Us Feedback</h2>
+            <p class="text-sm text-app-subtext mb-4">Help us improve JobSeek! Share your thoughts, report bugs, or
+                suggest new features.</p>
+
+            <form id="feedbackForm" class="space-y-4">
+                <div>
+                    <label for="feedbackType" class="block text-sm font-medium text-app-text mb-1">Feedback Type</label>
+                    <select id="feedbackType"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue">
+                        <option value="bug">Bug Report</option>
+                        <option value="feature">Feature Request</option>
+                        <option value="general">General Feedback</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="feedbackMessage" class="block text-sm font-medium text-app-text mb-1">Your
+                        Feedback</label>
+                    <textarea id="feedbackMessage" rows="5"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        placeholder="Tell us what's on your mind..." required></textarea>
+                </div>
+
+                <div class="space-y-2">
+                    <button type="submit"
+                        class="w-full bg-app-success text-white font-bold py-3 rounded-xl hover:bg-app-success/90 transition">
+                        Submit Feedback
+                    </button>
+                    <button type="button" onclick="closeFeedbackModal()"
+                        class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- END FEEDBACK MODAL -->
+
+    <!-- START LOGOUT CONFIRMATION MODAL -->
+    <div id="logoutModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="logoutTitle">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm modal-content">
+            <div class="flex justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-12 h-12 text-app-accent stroke-[1.5]"></i>
+            </div>
+            <h2 id="logoutTitle" class="text-xl font-bold text-center mb-2 text-app-text">Confirm Logout</h2>
+            <p class="text-sm text-app-subtext text-center mb-6">Are you sure you want to log out of your JobSeek
+                account?</p>
+
+            <div class="space-y-3">
+                <button onclick="confirmLogout()"
+                    class="w-full bg-app-error text-white font-bold py-3 rounded-xl hover:bg-app-error/90 transition">
+                    Yes, Log Out
+                </button>
+                <button onclick="closeLogoutModal()"
+                    class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- END LOGOUT CONFIRMATION MODAL -->
+
+
+    <!-- START STATUS MODAL (Success/Error) -->
+    <div id="statusModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="statusTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm modal-content">
+            <div class="flex justify-center mb-4" id="statusIconContainer">
+                <i data-lucide="check-circle" class="w-12 h-12 text-app-success stroke-[1.5]"></i>
+            </div>
+            <h2 id="statusTitle" class="text-xl font-bold text-center mb-2 text-app-text">Success!</h2>
+            <p id="statusMessage" class="text-sm text-app-subtext text-center mb-6">Operation completed successfully.
+            </p>
+            <button onclick="closeStatusModal()"
+                class="w-full bg-app-blue text-white font-bold py-3 rounded-xl hover:bg-app-blue/90 transition">
+                OK
+            </button>
+        </div>
+    </div>
+    <!-- END STATUS MODAL -->
+
+    <!-- START EDIT PROFILE MODAL -->
+    <div id="editProfileModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="editProfileTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+            <h2 id="editProfileTitle" class="text-xl font-bold text-app-text mb-4">Edit Profile</h2>
+            <form id="editProfileForm" class="space-y-4">
+                <div>
+                    <label for="editName" class="block text-sm font-medium text-app-text mb-1">Full Name</label>
+                    <input type="text" id="editName"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div>
+                    <label for="editEmail" class="block text-sm font-medium text-app-text mb-1">Email</label>
+                    <input type="email" id="editEmail"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div>
+                    <label for="editPhone" class="block text-sm font-medium text-app-text mb-1">Phone</label>
+                    <input type="tel" id="editPhone"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div>
+                    <label for="editLocation" class="block text-sm font-medium text-app-text mb-1">Location</label>
+                    <input type="text" id="editLocation"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required>
+                </div>
+
+                <div class="pt-4 space-y-2">
+                    <button type="submit"
+                        class="w-full bg-app-accent text-white font-bold py-3 rounded-xl hover:bg-app-accent/90 transition">
+                        Save Changes
+                    </button>
+                    <button type="button" onclick="closeEditModal()"
+                        class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- END EDIT PROFILE MODAL -->
+
+    <!-- START APPLICATION LETTER MODAL -->
+    <div id="letterModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="letterTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div
+            class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-2xl modal-content max-h-[90%] overflow-y-auto">
+            <h2 id="letterTitle" class="text-xl font-bold text-app-text mb-4">My Application Letter</h2>
+
+            <div class="mb-4">
+                <label for="letterSelect" class="block text-sm font-medium text-app-text mb-2">Select Letter:</label>
+                <select id="letterSelect" onchange="loadSelectedLetter()"
+                    class="w-full p-2 border border-gray-300 rounded-lg">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+
+            <div class="pdf-viewer mb-4">
+                <div class="p-6 text-center max-w-lg">
+                    <i data-lucide="file-text" class="w-16 h-16 text-app-blue mx-auto mb-4"></i>
+                    <h3 class="text-lg font-bold text-app-text mb-2" id="letterDisplayTitle">Application Letter</h3>
+                    <p class="text-sm text-app-subtext" id="letterDisplayContent">
+                        Your application letter content will appear here...
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="addNewLetter()"
+                    class="w-full bg-app-success text-white font-bold py-3 rounded-xl hover:bg-app-success/90 transition">
+                    <i data-lucide="plus" class="w-5 h-5 inline mr-2"></i> Add New Letter
+                </button>
+                <button onclick="deleteLetter()"
+                    class="w-full bg-app-error text-white font-bold py-3 rounded-xl hover:bg-app-error/90 transition">
+                    <i data-lucide="trash-2" class="w-5 h-5 inline mr-2"></i> Delete Current Letter
+                </button>
+                <button onclick="closeLetterModal()"
+                    class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- END APPLICATION LETTER MODAL -->
+
+    <!-- START DISABILITY PROFILE MODAL -->
+    <div id="disabilityProfileModal" class="hidden fixed inset-0 items-center justify-center modal-overlay"
+        role="dialog" aria-modal="true" aria-labelledby="disabilityModalTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+            <h2 id="disabilityModalTitle" class="text-xl font-bold text-app-blue mb-4">Your Disability Profile</h2>
+            <p class="text-sm text-app-subtext mb-4">Select your disability categories to personalize your job search
+                experience.</p>
+
+            <form id="disabilityForm" class="space-y-3 pb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="mobility" name="disabilityType" value="mobility"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="mobility" class="text-app-text font-medium">Mobility Impairment</label>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="hearing" name="disabilityType" value="hearing"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="hearing" class="text-app-text font-medium">Hearing Impairment</label>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="visual" name="disabilityType" value="visual"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="visual" class="text-app-text font-medium">Visual Impairment</label>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="cognitive" name="disabilityType" value="cognitive"
+                        class="h-5 w-5 text-app-blue border-gray-300 rounded focus:ring-app-blue">
+                    <label for="cognitive" class="text-app-text font-medium">Neurodivergence/Cognitive</label>
+                </div>
+            </form>
+
+            <button onclick="saveDisabilityProfile()"
+                class="w-full bg-app-accent text-white font-bold py-3 rounded-xl mt-4 hover:bg-app-accent/90 transition">
+                Save Profile
+            </button>
+            <button onclick="closeDisabilityModal()"
+                class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl mt-2 hover:bg-gray-300 transition">
+                Cancel
+            </button>
+        </div>
+    </div>
+    <!-- END DISABILITY PROFILE MODAL -->
+
+    <!-- START FEEDBACK MODAL -->
+    <div id="feedbackModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="feedbackTitle">
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md modal-content">
+            <h2 id="feedbackTitle" class="text-xl font-bold text-app-text mb-4">Send Us Feedback</h2>
+            <p class="text-sm text-app-subtext mb-4">Help us improve JobSeek! Share your thoughts, report bugs, or
+                suggest new features.</p>
+
+            <form id="feedbackForm" class="space-y-4">
+                <div>
+                    <label for="feedbackType" class="block text-sm font-medium text-app-text mb-1">Feedback Type</label>
+                    <select id="feedbackType"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue">
+                        <option value="bug">Bug Report</option>
+                        <option value="feature">Feature Request</option>
+                        <option value="general">General Feedback</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="feedbackMessage" class="block text-sm font-medium text-app-text mb-1">Your
+                        Feedback</label>
+                    <textarea id="feedbackMessage" rows="5"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        placeholder="Tell us what's on your mind..." required></textarea>
+                </div>
+
+                <div class="space-y-2">
+                    <button type="submit"
+                        class="w-full bg-app-success text-white font-bold py-3 rounded-xl hover:bg-app-success/90 transition">
+                        Submit Feedback
+                    </button>
+                    <button type="button" onclick="closeFeedbackModal()"
+                        class="w-full bg-gray-200 text-app-subtext font-medium py-3 rounded-xl hover:bg-gray-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- END FEEDBACK MODAL -->
+
+    <!-- Initialize Lucide Icons and JavaScript Logic -->
+    <script>
+        lucide.createIcons();
+
+        const logoutModal = document.getElementById('logoutModal');
+        const editProfileModal = document.getElementById('editProfileModal');
+        const statusModal = document.getElementById('statusModal');
+        const letterModal = document.getElementById('letterModal');
+        const disabilityProfileModal = document.getElementById('disabilityProfileModal');
+        const feedbackModal = document.getElementById('feedbackModal');
+        const appFrame = document.getElementById('appFrame');
+        const editProfileForm = document.getElementById('editProfileForm');
+        const feedbackForm = document.getElementById('feedbackForm');
+
+        // --- Data Handling (Simulation using localStorage) ---
+        const DEFAULT_PROFILE = {
+            name: 'Jane P. Doe',
+            email: 'jane.doe@example.com',
+            phone: '(555) 555-1234',
+            location: 'Texas, USA',
+        };
+
+        function getProfileData() {
+            const data = localStorage.getItem('jobseekProfile');
+            return data ? JSON.parse(data) : DEFAULT_PROFILE;
+        }
+
+        function setProfileData(data) {
+            localStorage.setItem('jobseekProfile', JSON.stringify(data));
+            loadProfileData(); // Refresh display
+        }
+
+        function getInitials(name) {
+            const parts = name.split(' ');
+            if (parts.length >= 2) {
+                return parts[0][0].toUpperCase() + parts[1][0].toUpperCase();
+            }
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        function loadProfileData() {
+            const data = getProfileData();
+
+            // Update display elements
+            document.getElementById('profileName').textContent = data.name;
+            document.getElementById('profileEmail').textContent = data.email;
+            document.getElementById('profilePhone').textContent = data.phone;
+            document.getElementById('profileLocation').textContent = data.location;
+            document.getElementById('avatarInitials').textContent = getInitials(data.name);
+        }
+
+        // --- Disability Profile Functions ---
+        function getUserDisabilities() {
+            const data = localStorage.getItem('userDisabilities');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setUserDisabilities(disabilities) {
+            localStorage.setItem('userDisabilities', JSON.stringify(disabilities));
+            renderDisabilityBadges();
+        }
+
+        function renderDisabilityBadges() {
+            const disabilities = getUserDisabilities();
+            const container = document.getElementById('disabilityBadges');
+
+            if (disabilities.length === 0) {
+                container.innerHTML = '<p class="text-xs text-app-subtext">No disability categories selected</p>';
+                return;
+            }
+
+            const labels = {
+                'mobility': { text: 'Mobility', icon: 'accessibility', color: 'bg-blue-100 text-blue-800' },
+                'hearing': { text: 'Hearing', icon: 'volume-x', color: 'bg-purple-100 text-purple-800' },
+                'visual': { text: 'Visual', icon: 'eye-off', color: 'bg-green-100 text-green-800' },
+                'cognitive': { text: 'Cognitive', icon: 'brain', color: 'bg-orange-100 text-orange-800' }
+            };
+
+            container.innerHTML = disabilities.map(d => {
+                const label = labels[d];
+                return `<span class="disability-badge ${label.color}">
+                    <i data-lucide="${label.icon}" class="w-3 h-3"></i>
+                    ${label.text}
+                </span>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openDisabilityModal(event) {
+            event.preventDefault();
+            const disabilities = getUserDisabilities();
+            const form = document.getElementById('disabilityForm');
+
+            // Check boxes based on saved disabilities
+            Array.from(form.elements.disabilityType).forEach(checkbox => {
+                checkbox.checked = disabilities.includes(checkbox.value);
+            });
+
+            disabilityProfileModal.classList.remove('hidden');
+            disabilityProfileModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeDisabilityModal() {
+            disabilityProfileModal.classList.remove('flex');
+            disabilityProfileModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        function saveDisabilityProfile() {
+            const form = document.getElementById('disabilityForm');
+            const selectedDisabilities = Array.from(form.elements.disabilityType)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value);
+
+            setUserDisabilities(selectedDisabilities);
+            closeDisabilityModal();
+            showStatusModal(true, 'Profile Updated!', 'Your disability profile has been saved successfully.');
+        }
+
+        // --- Application Letter Functions ---
+        function getLetters() {
+            const data = localStorage.getItem('applicationLetters');
+            if (!data) {
+                // Initialize with default letter
+                const defaultLetters = [{
+                    id: 'letter_1',
+                    name: 'General Application Letter',
+                    content: 'Dear Hiring Manager,\n\nI am writing to express my strong interest in joining your team. With my unique perspective and adaptable approach, I am confident I can make valuable contributions to your organization.\n\nI look forward to the opportunity to discuss how my skills and experiences align with your needs.\n\nSincerely,\nJane P. Doe',
+                    created: new Date().toISOString()
+                }];
+                localStorage.setItem('applicationLetters', JSON.stringify(defaultLetters));
+                return defaultLetters;
+            }
+            return JSON.parse(data);
+        }
+
+        function setLetters(letters) {
+            localStorage.setItem('applicationLetters', JSON.stringify(letters));
+        }
+
+        function openLetterModal(event) {
+            event.preventDefault();
+            renderLetterDropdown();
+            loadSelectedLetter();
+            letterModal.classList.remove('hidden');
+            letterModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+            lucide.createIcons();
+        }
+
+        function closeLetterModal() {
+            letterModal.classList.remove('flex');
+            letterModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        function renderLetterDropdown() {
+            const letters = getLetters();
+            const select = document.getElementById('letterSelect');
+            select.innerHTML = letters.map((letter, index) =>
+                `<option value="${index}">${letter.name}</option>`
+            ).join('');
+        }
+
+        function loadSelectedLetter() {
+            const letters = getLetters();
+            const select = document.getElementById('letterSelect');
+            const index = parseInt(select.value);
+            const letter = letters[index];
+
+            if (letter) {
+                document.getElementById('letterDisplayTitle').textContent = letter.name;
+                document.getElementById('letterDisplayContent').textContent = letter.content;
+            }
+            lucide.createIcons();
+        }
+
+        function addNewLetter() {
+            const letters = getLetters();
+            const newLetter = {
+                id: 'letter_' + Date.now(),
+                name: `Application Letter #${letters.length + 1}`,
+                content: 'Dear Hiring Manager,\n\n[Your new application letter content here]\n\nSincerely,\n[Your Name]',
+                created: new Date().toISOString()
+            };
+            letters.push(newLetter);
+            setLetters(letters);
+            renderLetterDropdown();
+            document.getElementById('letterSelect').value = letters.length - 1;
+            loadSelectedLetter();
+            showStatusModal(true, 'Letter Added!', 'A new application letter has been created.');
+        }
+
+        function deleteLetter() {
+            const letters = getLetters();
+            if (letters.length === 1) {
+                showStatusModal(false, 'Cannot Delete', 'You must have at least one application letter.');
+                return;
+            }
+
+            const select = document.getElementById('letterSelect');
+            const index = parseInt(select.value);
+            letters.splice(index, 1);
+            setLetters(letters);
+            renderLetterDropdown();
+            loadSelectedLetter();
+            showStatusModal(true, 'Letter Deleted', 'The application letter has been removed.');
+        }
+
+        // --- Feedback Functions ---
+        function openFeedbackModal(event) {
+            event.preventDefault();
+            document.getElementById('feedbackType').value = 'general';
+            document.getElementById('feedbackMessage').value = '';
+            feedbackModal.classList.remove('hidden');
+            feedbackModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeFeedbackModal() {
+            feedbackModal.classList.remove('flex');
+            feedbackModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        feedbackForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const type = document.getElementById('feedbackType').value;
+            const message = document.getElementById('feedbackMessage').value.trim();
+
+            if (!message) {
+                showStatusModal(false, 'Missing Information', 'Please enter your feedback message.');
+                return;
+            }
+
+            // Save feedback to localStorage
+            const feedback = JSON.parse(localStorage.getItem('userFeedback') || '[]');
+            feedback.push({
+                id: 'fb_' + Date.now(),
+                type: type,
+                message: message,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('userFeedback', JSON.stringify(feedback));
+
+            closeFeedbackModal();
+            showStatusModal(true, 'Thank You!', 'Your feedback has been submitted successfully. We appreciate your input!');
+        });
+
+        // --- General Status Modal (Success/Error) ---
+        function showStatusModal(isSuccess, title, message) {
+            const statusIconContainer = document.getElementById('statusIconContainer');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+
+            const color = isSuccess ? 'text-app-success' : 'text-app-error';
+            const iconHtml = isSuccess
+                ? '<i data-lucide="check-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>'
+                : '<i data-lucide="x-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>';
+
+            statusIconContainer.innerHTML = iconHtml;
+            lucide.createIcons();
+
+            statusTitle.textContent = title;
+            statusMessage.textContent = message;
+            statusModal.classList.remove('hidden');
+            statusModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeStatusModal() {
+            statusModal.classList.remove('flex');
+            statusModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        // --- Profile Edit Modal Functions ---
+        // --- Profile Data Management ---
+        function getUserProfile() {
+            const defaultProfile = {
+                fullName: 'Jane P. Doe',
+                email: 'jane.doe@example.com',
+                phone: '(555) 555-1234',
+                location: 'Texas, USA'
+            };
+            const stored = localStorage.getItem('jobseekProfile');
+            return stored ? JSON.parse(stored) : defaultProfile;
+        }
+
+        function saveUserProfile(profile) {
+            localStorage.setItem('jobseekProfile', JSON.stringify(profile));
+
+            // Broadcast profile update to other pages
+            try {
+                const channel = new BroadcastChannel('profileChannel');
+                channel.postMessage({ type: 'profileUpdate', profile: profile });
+                channel.close();
+            } catch (e) {
+                // BroadcastChannel not supported
+            }
+        }
+
+        function saveDisabilityProfile() {
+            const form = document.getElementById('disabilityForm');
+            const selectedDisabilities = Array.from(form.elements.disabilityType)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value);
+
+            setUserDisabilities(selectedDisabilities);
+            closeDisabilityModal();
+            showStatusModal(true, 'Profile Updated!', 'Your disability profile has been saved successfully.');
+        }
+
+        // --- Application Letter Functions ---
+        function getLetters() {
+            const data = localStorage.getItem('applicationLetters');
+            if (!data) {
+                // Initialize with default letter
+                const defaultLetters = [{
+                    id: 'letter_1',
+                    name: 'General Application Letter',
+                    content: 'Dear Hiring Manager,\n\nI am writing to express my strong interest in joining your team. With my unique perspective and adaptable approach, I am confident I can make valuable contributions to your organization.\n\nI look forward to the opportunity to discuss how my skills and experiences align with your needs.\n\nSincerely,\nJane P. Doe',
+                    created: new Date().toISOString()
+                }];
+                localStorage.setItem('applicationLetters', JSON.stringify(defaultLetters));
+                return defaultLetters;
+            }
+            return JSON.parse(data);
+        }
+
+        function setLetters(letters) {
+            localStorage.setItem('applicationLetters', JSON.stringify(letters));
+        }
+
+        function openLetterModal(event) {
+            event.preventDefault();
+            renderLetterDropdown();
+            loadSelectedLetter();
+            letterModal.classList.remove('hidden');
+            letterModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+            lucide.createIcons();
+        }
+
+        function closeLetterModal() {
+            letterModal.classList.remove('flex');
+            letterModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        function renderLetterDropdown() {
+            const letters = getLetters();
+            const select = document.getElementById('letterSelect');
+            select.innerHTML = letters.map((letter, index) =>
+                `<option value="${index}">${letter.name}</option>`
+            ).join('');
+        }
+
+        function loadSelectedLetter() {
+            const letters = getLetters();
+            const select = document.getElementById('letterSelect');
+            const index = parseInt(select.value);
+            const letter = letters[index];
+
+            if (letter) {
+                document.getElementById('letterDisplayTitle').textContent = letter.name;
+                document.getElementById('letterDisplayContent').textContent = letter.content;
+            }
+            lucide.createIcons();
+        }
+
+        function addNewLetter() {
+            const letters = getLetters();
+            const newLetter = {
+                id: 'letter_' + Date.now(),
+                name: `Application Letter #${letters.length + 1}`,
+                content: 'Dear Hiring Manager,\n\n[Your new application letter content here]\n\nSincerely,\n[Your Name]',
+                created: new Date().toISOString()
+            };
+            letters.push(newLetter);
+            setLetters(letters);
+            renderLetterDropdown();
+            document.getElementById('letterSelect').value = letters.length - 1;
+            loadSelectedLetter();
+            showStatusModal(true, 'Letter Added!', 'A new application letter has been created.');
+        }
+
+        function deleteLetter() {
+            const letters = getLetters();
+            if (letters.length === 1) {
+                showStatusModal(false, 'Cannot Delete', 'You must have at least one application letter.');
+                return;
+            }
+
+            const select = document.getElementById('letterSelect');
+            const index = parseInt(select.value);
+            letters.splice(index, 1);
+            setLetters(letters);
+            renderLetterDropdown();
+            loadSelectedLetter();
+            showStatusModal(true, 'Letter Deleted', 'The application letter has been removed.');
+        }
+
+        // --- Feedback Functions ---
+        function openFeedbackModal(event) {
+            event.preventDefault();
+            document.getElementById('feedbackType').value = 'general';
+            document.getElementById('feedbackMessage').value = '';
+            feedbackModal.classList.remove('hidden');
+            feedbackModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeFeedbackModal() {
+            feedbackModal.classList.remove('flex');
+            feedbackModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        feedbackForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const type = document.getElementById('feedbackType').value;
+            const message = document.getElementById('feedbackMessage').value.trim();
+
+            if (!message) {
+                showStatusModal(false, 'Missing Information', 'Please enter your feedback message.');
+                return;
+            }
+
+            // Save feedback to localStorage
+            const feedback = JSON.parse(localStorage.getItem('userFeedback') || '[]');
+            feedback.push({
+                id: 'fb_' + Date.now(),
+                type: type,
+                message: message,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('userFeedback', JSON.stringify(feedback));
+
+            closeFeedbackModal();
+            showStatusModal(true, 'Thank You!', 'Your feedback has been submitted successfully. We appreciate your input!');
+        });
+
+        // --- General Status Modal (Success/Error) ---
+        function showStatusModal(isSuccess, title, message) {
+            const statusIconContainer = document.getElementById('statusIconContainer');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+
+            const color = isSuccess ? 'text-app-success' : 'text-app-error';
+            const iconHtml = isSuccess
+                ? '<i data-lucide="check-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>'
+                : '<i data-lucide="x-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>';
+
+            statusIconContainer.innerHTML = iconHtml;
+            lucide.createIcons();
+
+            statusTitle.textContent = title;
+            statusMessage.textContent = message;
+            statusModal.classList.remove('hidden');
+            statusModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeStatusModal() {
+            statusModal.classList.remove('flex');
+            statusModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        // --- Profile Data Management ---
+        function getUserProfile() {
+            const defaultProfile = {
+                fullName: 'Jane P. Doe',
+                email: 'jane.doe@example.com',
+                phone: '(555) 555-1234',
+                location: 'Texas, USA'
+            };
+            const stored = localStorage.getItem('jobseekProfile');
+            return stored ? JSON.parse(stored) : defaultProfile;
+        }
+
+        function saveUserProfile(profile) {
+            localStorage.setItem('jobseekProfile', JSON.stringify(profile));
+
+            // Broadcast profile update to other pages
+            try {
+                const channel = new BroadcastChannel('profileChannel');
+                channel.postMessage({ type: 'profileUpdate', profile: profile });
+                channel.close();
+            } catch (e) {
+                // BroadcastChannel not supported
+            }
+        }
+
+        function getInitials(name) {
+            const parts = name.trim().split(' ');
+            if (parts.length >= 2) {
+                return parts[0][0] + parts[parts.length - 1][0];
+            }
+            return name.substring(0, 2);
+        }
+
+        function openEditModal() {
+            const profile = getUserProfile();
+
+            // Populate form with current values
+            document.getElementById('editName').value = profile.fullName;
+            document.getElementById('editEmail').value = profile.email;
+            document.getElementById('editPhone').value = profile.phone;
+            document.getElementById('editLocation').value = profile.location;
+
+            editProfileModal.classList.remove('hidden');
+            editProfileModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeEditModal() {
+            editProfileModal.classList.remove('flex');
+            editProfileModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        function updateProfileDisplay() {
+            const profile = getUserProfile();
+
+            // Update profile name
+            const nameElement = document.getElementById('profileName');
+            if (nameElement) {
+                nameElement.textContent = profile.fullName;
+            }
+
+            // Update avatar initials
+            const avatarElement = document.getElementById('avatarInitials');
+            if (avatarElement) {
+                avatarElement.textContent = getInitials(profile.fullName).toUpperCase();
+            }
+
+            // Update contact details
+            const emailElement = document.getElementById('profileEmail');
+            if (emailElement) {
+                emailElement.textContent = profile.email;
+            }
+
+            const phoneElement = document.getElementById('profilePhone');
+            if (phoneElement) {
+                phoneElement.textContent = profile.phone;
+            }
+
+            const locationElement = document.getElementById('profileLocation');
+            if (locationElement) {
+                locationElement.textContent = profile.location;
+            }
+        }
+
+        function saveProfileChanges(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('editName').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const phone = document.getElementById('editPhone').value.trim();
+            const location = document.getElementById('editLocation').value.trim();
+
+            if (!name || !email || !phone || !location) {
+                showStatusModal(false, 'Save Failed', 'All profile fields must be filled out.');
+                return;
+            }
+
+            // Save the profile
+            const newProfile = {
+                fullName: name,
+                email: email,
+                phone: phone,
+                location: location
+            };
+            saveUserProfile(newProfile);
+            updateProfileDisplay();
+
+            closeEditModal();
+            showStatusModal(true, 'Profile Saved!', 'Your changes have been successfully updated.');
+        }
+
+        // Attach event listener for form submission
+        editProfileForm.addEventListener('submit', saveProfileChanges);
+
+        // --- Logout Modal Functions ---
+        function openLogoutModal(event) {
+            event.preventDefault();
+            logoutModal.classList.remove('hidden');
+            logoutModal.classList.add('flex');
+            appFrame.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeLogoutModal() {
+            logoutModal.classList.remove('flex');
+            logoutModal.classList.add('hidden');
+            appFrame.setAttribute('aria-hidden', 'false');
+        }
+
+        function confirmLogout() {
+            // Clear simulated session data on logout (Optional but good practice)
+            localStorage.removeItem('jobseekProfile');
+
+            // Redirect to the main page
+            window.location.href = 'signin.html';
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', function () {
+            updateProfileDisplay(); // Load profile data on page load
+            renderDisabilityBadges();
+            updateApplicationCount();
+            updateSavedJobsDisplay(); // Update saved jobs count on load
+        });
+
+        // --- Application Count Display ---
+        function updateApplicationCount() {
+            const countElement = document.getElementById('profileApplicationCount');
+            if (countElement) {
+                const count = localStorage.getItem('applicationsSent');
+                if (count !== null) {
+                    countElement.textContent = count;
+                } else {
+                    // Initialize with default value
+                    localStorage.setItem('applicationsSent', '7');
+                    countElement.textContent = '7';
+                }
+            }
+        }
+
+        // --- Saved Jobs Count Display ---
+        function updateSavedJobsDisplay() {
+            const count = localStorage.getItem('savedJobsCount') || '0';
+            const element = document.getElementById('profileSavedJobsCount');
+            if (element) {
+                element.textContent = count;
+            }
+        }
+
+        // Update when localStorage changes (e.g., from another tab)
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'applicationsSent') {
+                updateApplicationCount();
+            }
+            if (e.key === 'savedJobsCount') {
+                updateSavedJobsDisplay();
+            }
+            if (e.key === 'userDisabilities') {
+                renderDisabilityBadges();
+            }
+            if (e.key === 'jobseekProfile') {
+                updateProfileDisplay();
+            }
+        });
+
+        // Listen for saved jobs updates via BroadcastChannel (for same-window updates)
+        try {
+            const savedJobsChannel = new BroadcastChannel('savedJobsChannel');
+            savedJobsChannel.addEventListener('message', function (event) {
+                if (event.data.type === 'savedJobsUpdate') {
+                    updateSavedJobsDisplay();
+                }
+            });
+        } catch (e) {
+            // BroadcastChannel not supported
+            console.log('BroadcastChannel not supported, using localStorage only');
+        }
+
+        // Listen for profile updates via BroadcastChannel (for same-window updates)
+        try {
+            const profileChannel = new BroadcastChannel('profileChannel');
+            profileChannel.addEventListener('message', function (event) {
+                if (event.data.type === 'profileUpdate') {
+                    updateProfileDisplay();
+                }
+            });
+        } catch (e) {
+            // BroadcastChannel not supported
+        }
+
+        // Ensure interactive elements have tabindex=0 for keyboard navigation/voice control
+        document.querySelectorAll('a, button').forEach(el => {
+            if (el.getAttribute('tabindex') === null) {
+                el.setAttribute('tabindex', '0');
+            }
+        });
+    </script>
+
+</body>
+
+</html>

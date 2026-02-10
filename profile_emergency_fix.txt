@@ -1,0 +1,17 @@
+        // CLOSE ANY OPEN FUNCTIONS AND ADD LUCIDE INITIALIZATION
+        
+        // Close script properly and restart with correct structure
+    </script>
+
+    <script>
+        // Re-initialize Lucide icons
+        lucide.createIcons();
+        
+        // Add DOMContentLoaded listener for initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+        });
+    </script>
+
+</body>
+</html>

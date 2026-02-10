@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Sync Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #0072B2;
+        }
+
+        .info-box {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #0072B2;
+        }
+
+        .info-box strong {
+            color: #0072B2;
+        }
+
+        button {
+            background: #0072B2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            background: #005a8c;
+        }
+
+        .success {
+            background: #009E73;
+            padding: 10px;
+            border-radius: 5px;
+            color: white;
+            margin: 10px 0;
+            display: none;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔄 Profile Synchronization Test</h1>
+        <p>This page helps you test the profile synchronization between <code>profile.html</code> and
+            <code>mainpage.html</code>.</p>
+
+        <h2>Current Profile Data (from localStorage)</h2>
+        <div class="info-box">
+            <strong>Full Name:</strong> <span id="currentName">Loading...</span><br>
+            <strong>Email:</strong> <span id="currentEmail">Loading...</span><br>
+            <strong>Phone:</strong> <span id="currentPhone">Loading...</span><br>
+            <strong>Location:</strong> <span id="currentLocation">Loading...</span><br>
+            <strong>Initials:</strong> <span id="currentInitials">Loading...</span>
+        </div>
+
+        <h2>Test Profile Update</h2>
+        <p>Enter a new full name to test the synchronization:</p>
+        <input type="text" id="testName" placeholder="Enter new full name (e.g., John Smith)">
+        <button onclick="testUpdate()">Update Profile & Broadcast</button>
+        <button onclick="refreshDisplay()">Refresh Display</button>
+
+        <div class="success" id="successMessage">
+            ✓ Profile updated successfully! Check mainpage.html to see if it updated.
+        </div>
+
+        <h2>Quick Links</h2>
+        <button onclick="window.open('mainpage.html', '_blank')">Open Main Page</button>
+        <button onclick="window.open('profile.html', '_blank')">Open Profile Page</button>
+        <button onclick="clearProfile()">Clear Profile Data</button>
+    </div>
+
+    <script>
+        function getInitials(name) {
+            const parts = name.split(' ');
+            if (parts.length >= 2) {
+                return parts[0][0].toUpperCase() + parts[1][0].toUpperCase();
+            }
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        function loadProfileData() {
+            const data = localStorage.getItem('jobseekProfile');
+            if (data) {
+                const profile = JSON.parse(data);
+                document.getElementById('currentName').textContent = profile.fullName || 'Not set';
+                document.getElementById('currentEmail').textContent = profile.email || 'Not set';
+                document.getElementById('currentPhone').textContent = profile.phone || 'Not set';
+                document.getElementById('currentLocation').textContent = profile.location || 'Not set';
+                document.getElementById('currentInitials').textContent = getInitials(profile.fullName || 'NA');
+            } else {
+                document.getElementById('currentName').textContent = 'No profile data found';
+                document.getElementById('currentEmail').textContent = '-';
+                document.getElementById('currentPhone').textContent = '-';
+                document.getElementById('currentLocation').textContent = '-';
+                document.getElementById('currentInitials').textContent = '-';
+            }
+        }
+
+        function testUpdate() {
+            const newName = document.getElementById('testName').value.trim();
+            if (!newName) {
+                alert('Please enter a name first!');
+                return;
+            }
+
+            // Get current profile or create new one
+            const currentData = localStorage.getItem('jobseekProfile');
+            const profile = currentData ? JSON.parse(currentData) : {
+                fullName: 'Jane P. Doe',
+                email: 'jane.doe@example.com',
+                phone: '(555) 555-1234',
+                location: 'Texas, USA'
+            };
+
+            // Update the full name
+            profile.fullName = newName;
+
+            // Save to localStorage
+            localStorage.setItem('jobseekProfile', JSON.stringify(profile));
+
+            // Broadcast the update
+            try {
+                const channel = new BroadcastChannel('profileChannel');
+                channel.postMessage({ type: 'profileUpdate', profile: profile });
+                channel.close();
+                console.log('Broadcast sent successfully!');
+            } catch (e) {
+                console.error('BroadcastChannel not supported:', e);
+            }
+
+            // Refresh display
+            loadProfileData();
+
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+
+        function refreshDisplay() {
+            loadProfileData();
+        }
+
+        function clearProfile() {
+            if (confirm('Are you sure you want to clear the profile data?')) {
+                localStorage.removeItem('jobseekProfile');
+                loadProfileData();
+            }
+        }
+
+        // Listen for profile updates from other pages
+        try {
+            const profileChannel = new BroadcastChannel('profileChannel');
+            profileChannel.addEventListener('message', function (event) {
+                if (event.data.type === 'profileUpdate') {
+                    console.log('Received profile update:', event.data.profile);
+                    loadProfileData();
+                }
+            });
+        } catch (e) {
+            console.error('BroadcastChannel not supported');
+        }
+
+        // Listen for storage events (cross-tab updates)
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'jobseekProfile') {
+                console.log('Storage event detected for jobseekProfile');
+                loadProfileData();
+            }
+        });
+
+        // Load profile data on page load
+        loadProfileData();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,8 @@
+﻿
+        // --- Profile Data Functions ---
+        function getProfileData() { const DEFAULT_PROFILE = { name: 'Jane P. Doe', email: 'jane.doe@example.com', phone: '(555) 555-1234', location: 'Texas, USA' }; const data = localStorage.getItem('jobseekProfile'); return data ? JSON.parse(data) : DEFAULT_PROFILE; }
+        function getInitials(name) { const parts = name.split(' '); if (parts.length >= 2) { return parts[0][0].toUpperCase() + parts[1][0].toUpperCase(); } return name.substring(0, 2).toUpperCase(); }
+        function updateProfileDisplay() { const profile = getProfileData(); const welcomeMsg = document.getElementById('welcomeMessage'); if (welcomeMsg) { welcomeMsg.textContent = Welcome, !; } const avatar = document.getElementById('profileAvatar'); if (avatar) { avatar.textContent = getInitials(profile.name); } }
+        updateProfileDisplay();
+        try { const profileChannel = new BroadcastChannel('profileChannel'); profileChannel.addEventListener('message', function(event) { if (event.data.type === 'profileUpdate') { updateProfileDisplay(); } }); } catch (e) { }
+        window.addEventListener('storage', function(e) { if (e.key === 'jobseekProfile') { updateProfileDisplay(); } });

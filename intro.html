@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobSeek App Onboarding</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#0072B2',
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-accent': '#D55E00',
+                        'app-success': '#009E73',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Light gray background matching app theme */
+        body {
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Container for the card */
+        .card-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Enhanced card styling - responsive */
+        .intro-card {
+            background: white;
+            width: 100%;
+            padding: 3rem 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Logo container with animation */
+        .logo-container {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0072B2 0%, #56CCF2 100%);
+            padding: 8px;
+            box-shadow: 0 10px 30px rgba(0, 114, 178, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .logo-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Button styling */
+        .btn-primary {
+            background: linear-gradient(135deg, #0072B2 0%, #005A8D 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 114, 178, 0.3);
+        }
+
+        .btn-secondary {
+            border: 2px solid #0072B2;
+            color: #0072B2;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: #0072B2;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 114, 178, 0.2);
+        }
+
+        /* Responsive adjustments for mobile */
+        @media (max-width: 640px) {
+            body {
+                padding: 15px;
+            }
+
+            .intro-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .logo-container {
+                width: 160px;
+                height: 160px;
+            }
+
+            .card-container {
+                max-width: 100%;
+            }
+        }
+
+        /* Responsive adjustments for tablets */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .card-container {
+                max-width: 600px;
+            }
+
+            .intro-card {
+                padding: 3rem;
+            }
+        }
+
+        /* Responsive adjustments for larger screens */
+        @media (min-width: 1025px) {
+            body {
+                padding: 40px;
+            }
+
+            .card-container {
+                max-width: 550px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Card Container with Padding -->
+    <div class="card-container">
+        <!-- Enhanced Intro Card -->
+        <div class="intro-card">
+
+            <!-- Logo Section -->
+            <div class="logo-container">
+                <div class="logo-inner">
+                    <img src="apps logo.png" alt="JobSeek Application Logo" class="w-full h-full object-cover p-4"
+                        onerror="this.onerror=null;this.src='https://placehold.co/256x256/0072B2/ffffff?text=JobSeek';" />
+                </div>
+            </div>
+
+            <!-- Text Section -->
+            <div class="text-center space-y-3 my-6">
+                <h1 class="text-3xl font-extrabold text-app-text leading-snug">
+                    Accessible Jobs.<br />Your Career Path.
+                </h1>
+                <p class="text-base text-app-subtext font-medium">
+                    Connecting the disabled community with meaningful opportunities.
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="w-full space-y-3">
+                <!-- Sign Up Button (Primary) -->
+                <a href="signup.html"
+                    class="btn-primary block w-full py-4 text-white font-bold text-lg rounded-xl shadow-lg text-center relative z-10">
+                    SIGN UP
+                </a>
+                <!-- Sign In Button (Secondary) -->
+                <a href="signin.html" class="btn-secondary block w-full py-4 font-bold text-lg rounded-xl text-center">
+                    SIGN IN
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

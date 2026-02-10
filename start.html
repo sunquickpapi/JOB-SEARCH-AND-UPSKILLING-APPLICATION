@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to JobSeek</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#0072B2',
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-accent': '#D55E00',
+                        'app-success': '#009E73',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Light gray background matching app theme */
+        body {
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Container for the card */
+        .card-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Enhanced card styling - responsive */
+        .welcome-card {
+            background: white;
+            width: 100%;
+            padding: 3rem 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Feature icons animation */
+        .feature-item {
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+            width: 100%;
+        }
+
+        .feature-item:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .feature-item:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .feature-item:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Button hover effect */
+        .start-button {
+            background: linear-gradient(135deg, #0072B2 0%, #005A8D 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .start-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 114, 178, 0.3);
+        }
+
+        .start-button:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive adjustments for mobile */
+        @media (max-width: 640px) {
+            body {
+                padding: 15px;
+            }
+
+            .welcome-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .card-container {
+                max-width: 100%;
+            }
+        }
+
+        /* Responsive adjustments for tablets */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .card-container {
+                max-width: 600px;
+            }
+
+            .welcome-card {
+                padding: 3rem;
+            }
+        }
+
+        /* Responsive adjustments for larger screens */
+        @media (min-width: 1025px) {
+            body {
+                padding: 40px;
+            }
+
+            .card-container {
+                max-width: 550px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Card Container with Padding -->
+    <div class="card-container">
+        <!-- Enhanced Welcome Card -->
+        <div class="welcome-card">
+
+            <!-- Top Section: Branding -->
+            <div class="text-center space-y-3">
+                <div class="flex items-center justify-center space-x-2 mb-2">
+                    <i data-lucide="briefcase-business" class="w-10 h-10 text-app-blue"></i>
+                    <h1 class="text-4xl font-extrabold text-app-text">JobSeek</h1>
+                </div>
+                <p class="text-lg text-app-subtext font-medium">Your Gateway to Inclusive Employment</p>
+                <p class="text-sm text-app-subtext">Connecting talent with opportunity</p>
+            </div>
+
+            <!-- Middle Section: Features -->
+            <div class="w-full space-y-4 my-6">
+                <div class="feature-item flex items-center space-x-3 p-3 bg-app-light-gray rounded-xl">
+                    <div class="flex-shrink-0 w-10 h-10 bg-app-blue/10 rounded-lg flex items-center justify-center">
+                        <i data-lucide="search" class="w-5 h-5 text-app-blue"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-semibold text-app-text text-sm">Smart Job Search</p>
+                        <p class="text-xs text-app-subtext">Find roles tailored to your needs</p>
+                    </div>
+                </div>
+
+                <div class="feature-item flex items-center space-x-3 p-3 bg-app-light-gray rounded-xl">
+                    <div class="flex-shrink-0 w-10 h-10 bg-app-success/10 rounded-lg flex items-center justify-center">
+                        <i data-lucide="accessibility" class="w-5 h-5 text-app-success"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-semibold text-app-text text-sm">Accessibility First</p>
+                        <p class="text-xs text-app-subtext">Built for everyone, designed with care</p>
+                    </div>
+                </div>
+
+                <div class="feature-item flex items-center space-x-3 p-3 bg-app-light-gray rounded-xl">
+                    <div class="flex-shrink-0 w-10 h-10 bg-app-accent/10 rounded-lg flex items-center justify-center">
+                        <i data-lucide="rocket" class="w-5 h-5 text-app-accent"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-semibold text-app-text text-sm">Career Growth</p>
+                        <p class="text-xs text-app-subtext">Skills training and development</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Section: CTA -->
+            <div class="w-full space-y-3">
+                <a href="intro.html"
+                    class="start-button block w-full py-4 text-white font-bold text-lg rounded-xl shadow-lg text-center relative z-10">
+                    GET STARTED
+                </a>
+                <p class="text-xs text-app-subtext text-center">Join thousands finding their perfect role</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

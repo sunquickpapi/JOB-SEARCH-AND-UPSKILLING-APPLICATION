@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills & Training</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#0072B2', // Blue (Colorblind-friendly)
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-accent': '#D55E00', // Orange-Red (Upskilling Accent)
+                        'app-success': '#009E73', // Green (Progress/Success)
+                        'app-tag': '#E1ECF4',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Load Accessibility Module -->
+    <link rel="stylesheet" href="accessibility-highcontrast.css">
+    <script src="accessibility.js"></script>
+    <style>
+        /* Responsive body layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Responsive container - adapts to all screen sizes */
+        .phone-frame {
+            width: 100%;
+            min-height: 100vh;
+            max-width: 100%;
+            background-color: #F5F7FA;
+        }
+
+        /* Tablet and up: constrain width for better readability */
+        @media (min-width: 768px) {
+            body {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .phone-frame {
+                max-width: 768px;
+                min-height: auto;
+                border-radius: 1.5rem;
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+
+        /* Desktop: wider layout */
+        @media (min-width: 1024px) {
+            .phone-frame {
+                max-width: 1200px;
+            }
+        }
+
+        .large-text {
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+
+        [data-lucide] {
+            stroke-width: 3;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #E5E7EB;
+            border-radius: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #009E73;
+            border-radius: 4px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-body {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        /* Horizontal Scrolling Categories */
+        .categories-scroll {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scroll-behavior: smooth;
+        }
+
+        .categories-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .categories-scroll::-webkit-scrollbar-track {
+            background-color: #F3F4F6;
+            border-radius: 3px;
+        }
+
+        .categories-scroll::-webkit-scrollbar-thumb {
+            background-color: #D1D5DB;
+            border-radius: 3px;
+        }
+
+        .categories-scroll::-webkit-scrollbar-thumb:hover {
+            background-color: #9CA3AF;
+        }
+
+        .category-card {
+            flex: 0 0 auto;
+            width: 100px;
+        }
+
+        /* Confirmation Dialog (matching community page) */
+        .confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .confirmation-dialog.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .confirmation-content {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 90%;
+            width: 420px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .confirmation-dialog.show .confirmation-content {
+            transform: scale(1);
+        }
+
+        .confirmation-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .confirmation-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #D55E00 0%, #FF7A1F 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .confirmation-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1F2937;
+        }
+
+        .confirmation-message {
+            font-size: 1rem;
+            color: #6B7280;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .confirmation-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .confirmation-actions button {
+            flex: 1;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-cancel {
+            background: #F3F4F6;
+            color: #4B5563;
+        }
+
+        .btn-cancel:hover {
+            background: #E5E7EB;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #D55E00 0%, #FF7A1F 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(213, 94, 0, 0.3);
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(213, 94, 0, 0.4);
+        }
+
+        /* Success Notification Popup (matching community page) */
+        .notification-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            background: linear-gradient(135deg, #009E73 0%, #00C896 100%);
+            color: white;
+            padding: 2rem 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 158, 115, 0.4);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+        }
+
+        .notification-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .notification-popup .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+            }
+        }
+
+        .notification-popup h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-popup p {
+            font-size: 1rem;
+            opacity: 0.95;
+            margin-bottom: 1.5rem;
+        }
+
+        .notification-popup button {
+            background: white;
+            color: #009E73;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-popup button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Book Learning Modal */
+        .book-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 1rem;
+        }
+
+        .book-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .book-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 600px;
+            max-height: 90vh;
+            background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .book-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .book-close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .book-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .book-pages-container {
+            flex: 1;
+            background: #F5F5DC;
+            border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-page {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: linear-gradient(to right, #FFFEF0 0%, #F5F5DC 100%);
+            border-right: 2px solid rgba(139, 69, 19, 0.2);
+        }
+
+        .book-page:last-child {
+            border-right: none;
+            background: linear-gradient(to left, #FFFEF0 0%, #F5F5DC 100%);
+        }
+
+        .book-page h2 {
+            color: #654321;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 0.5rem;
+        }
+
+        .book-page h3 {
+            color: #8B4513;
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .book-page p {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        .book-page ul,
+        .book-page ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .book-page li {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+
+        .book-page strong {
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .book-page em {
+            color: #654321;
+            font-style: italic;
+        }
+
+        .book-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding: 0 1rem;
+        }
+
+        .book-nav-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #C5A028 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .book-nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.4);
+        }
+
+        .book-nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .book-progress-info {
+            text-align: center;
+            color: white;
+        }
+
+        .book-page-number {
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .book-progress-bar {
+            width: 200px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .book-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D4AF37 0%, #FFD700 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Page turn animation */
+        .book-page.turning {
+            animation: pageTurn 0.6s ease-in-out;
+        }
+
+        @keyframes pageTurn {
+            0% {
+                transform: rotateY(0deg);
+            }
+
+            50% {
+                transform: rotateY(-90deg);
+            }
+
+            100% {
+                transform: rotateY(0deg);
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .book-container {
+                height: 500px;
+                padding: 1rem;
+            }
+
+            .book-page {
+                padding: 1rem;
+            }
+
+            .book-page h2 {
+                font-size: 1.25rem;
+            }
+
+            .book-controls {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .book-progress-bar {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Screen Wrapper (Simulates the phone frame/card) -->
+    <div class="phone-frame bg-app-light-gray shadow-2xl rounded-3xl overflow-hidden flex flex-col relative">
+
+        <!-- I. Top Navigation Bar -->
+        <header class="p-4 flex items-center justify-start bg-white shadow-sm sticky top-0 z-10" role="banner">
+            <!-- Back Button (Redirects to Dashboard)-->
+            <a aria-label="Go back to Dashboard" class="p-2 rounded-full hover:bg-gray-100 transition" tabindex="0">
+                <i data-lucide="briefcase-business" class="w-7 h-7 text-app-blue"></i>
+            </a>
+            <h1 class="text-xl font-bold text-app-text flex-grow text-center mr-8">Skills & Training</h1>
+        </header>
+
+
+        <!-- ARIA Live Region for Screen Reader Announcements -->
+        <div id="ariaLiveRegion" role="status" aria-live="polite" aria-atomic="true" class="sr-only"
+            style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;"></div>
+        <!-- Main Content Area -->
+        <main class="flex-grow overflow-y-auto p-4 pb-20 space-y-6" role="main">
+
+            <!-- II. My Skill Progress Panel -->
+            <section class="p-4 bg-white rounded-xl shadow-md border-t-4 border-app-accent space-y-3">
+                <h2 class="text-xl font-bold text-app-accent large-text">My Skill Progress</h2>
+                <p class="text-sm text-app-subtext" id="overallProgressText">Track your learning journey across all
+                    enrolled courses.</p>
+
+                <!-- Overall Progress Bar -->
+                <div class="progress-bar w-full mt-2">
+                    <div id="overallProgress" class="progress-fill" style="width: 0%;"></div>
+                </div>
+
+                <div class="flex justify-between text-sm pt-2">
+                    <span class="text-app-text font-medium" id="enrolledCountText">No courses enrolled</span>
+                    <span class="text-app-success font-bold" id="overallPercentage">0% Complete</span>
+                </div>
+            </section>
+
+            <!-- III. Courses Currently Taken -->
+            <section class="space-y-4" id="currentCoursesSection" style="display: none;">
+                <h2 class="text-lg font-semibold text-app-text large-text">Courses Currently Taken</h2>
+                <div id="enrolledCoursesList" class="space-y-3">
+                    <!-- Enrolled courses will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- IV. Skill Categories (Quick Links) -->
+            <section class="space-y-4">
+                <h2 class="text-lg font-semibold text-app-text large-text">Explore Categories</h2>
+                <div class="categories-scroll">
+
+                    <button onclick="openCategoryModal('Tech Skills')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="monitor" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Tech Skills</span>
+                    </button>
+
+                    <button onclick="openCategoryModal('Soft Skills')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="headphones" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Soft Skills</span>
+                    </button>
+
+                    <button onclick="openCategoryModal('Voice Command')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="mic" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Voice Command</span>
+                    </button>
+
+                    <button onclick="openCategoryModal('Mobility Tools')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="route" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Mobility Tools</span>
+                    </button>
+
+                    <button onclick="openCategoryModal('Career Development')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="briefcase" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Career Dev</span>
+                    </button>
+
+                    <button onclick="openCategoryModal('Communication Skills')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="message-circle" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Communication</span>
+                    </button>
+
+                    <button onclick="openCategoryModal('Digital Literacy')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="laptop" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Digital Literacy</span>
+                    </button>
+
+                    <button onclick="openCategoryModal('Workplace Rights')"
+                        class="category-card flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition large-text"
+                        tabindex="0">
+                        <i data-lucide="scale" class="w-8 h-8 text-app-blue mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium text-app-text">Rights</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- V. Recommended Accessible Courses -->
+            <section class="space-y-4">
+                <h2 class="text-lg font-semibold text-app-text large-text">Recommended Courses</h2>
+                <div id="recommendedCoursesList" class="space-y-3">
+                    <!-- Recommended courses will be dynamically inserted here -->
+                </div>
+    </div>
+    </section>
+    </main>
+
+    <!-- V. Bottom Navigation Bar -->
+    <footer
+        class="fixed bottom-0 w-full md:max-w-[768px] lg:max-w-[1200px] bg-white border-t border-gray-200 shadow-2xl p-2 z-20"
+        role="navigation" aria-label="Main Navigation">
+        <nav class="flex justify-around items-center h-16">
+            <!-- Home -->
+            <a href="mainpage.html"
+                class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                aria-label="Home" tabindex="0">
+                <i data-lucide="home" class="w-6 h-6" aria-hidden="true"></i>
+                <span class="text-xs font-medium">Home</span>
+            </a>
+            <!-- Search -->
+            <a href="search.html"
+                class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                aria-label="Search Jobs" tabindex="0">
+                <i data-lucide="search" class="w-6 h-6" aria-hidden="true"></i>
+                <span class="text-xs font-medium">Search</span>
+            </a>
+            <!-- Training/Skills (Active) -->
+            <button class="flex flex-col items-center text-app-blue large-text" aria-label="Skills and Training"
+                tabindex="0">
+                <i data-lucide="rocket" class="w-6 h-6 fill-app-blue/20" aria-hidden="true"></i>
+                <span class="text-xs font-medium">Skills</span>
+            </button>
+            <!-- Community -->
+            <a href="community.html"
+                class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                aria-label="Community Forum" tabindex="0">
+                <i data-lucide="users" class="w-6 h-6" aria-hidden="true"></i>
+                <span class="text-xs font-medium">Community</span>
+            </a>
+            <!-- Profile -->
+            <a href="profile.html"
+                class="flex flex-col items-center text-gray-500 hover:text-app-blue transition large-text"
+                aria-label="User Profile" tabindex="0">
+                <i data-lucide="user" class="w-6 h-6" aria-hidden="true"></i>
+                <span class="text-xs font-medium">Profile</span>
+            </a>
+        </nav>
+    </footer>
+
+    </div>
+
+    <!-- Modal Popup for Category Courses -->
+    <div id="categoryModal" class="modal-backdrop" onclick="closeCategoryModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-app-text" id="modalCategoryTitle">Category Courses</h2>
+                <button onclick="closeCategoryModal()" class="p-2 hover:bg-gray-100 rounded-full transition"
+                    aria-label="Close modal">
+                    <i data-lucide="x" class="w-6 h-6 text-gray-600"></i>
+                </button>
+            </div>
+            <div class="modal-body p-4 space-y-3" id="modalCoursesList">
+                <!-- Courses will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog for Drop Course -->
+    <div id="confirmationDialog" class="confirmation-dialog">
+        <div class="confirmation-content">
+            <div class="confirmation-header">
+                <div class="confirmation-icon">
+                    <i data-lucide="alert-triangle" class="w-8 h-8 text-white"></i>
+                </div>
+                <h3 class="confirmation-title">Drop Course?</h3>
+            </div>
+            <p class="confirmation-message" id="confirmationMessage">
+                Are you sure you want to drop this course? Your progress will be lost and this action cannot be undone.
+            </p>
+            <div class="confirmation-actions">
+                <button class="btn-cancel" onclick="closeConfirmation()">Cancel</button>
+                <button class="btn-confirm" id="confirmButton" onclick="confirmDropCourse()">Drop Course</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Success Notification Popup -->
+    <div class="notification-popup" id="successNotification">
+        <div class="icon-wrapper">
+            <i data-lucide="check-circle" class="w-12 h-12 text-white" stroke-width="2.5"></i>
+        </div>
+        <h3 id="notificationTitle">Success!</h3>
+        <p id="notificationMessage">Action completed successfully</p>
+        <button onclick="closeNotification()">Got it!</button>
+    </div>
+
+    <!-- Book Learning Modal -->
+    <div class="book-modal" id="bookModal">
+        <div class="book-container">
+            <div class="book-header">
+                <h2 class="book-title" id="bookCourseTitle">Course Title</h2>
+                <button class="book-close-btn" onclick="closeBookModal()" aria-label="Close book">
+                    <i data-lucide="x" class="w-5 h-5 text-white"></i>
+                </button>
+            </div>
+
+            <div class="book-pages-container">
+                <div class="book-page" id="bookLeftPage">
+                    <!-- Left page content -->
+                </div>
+                <div class="book-page" id="bookRightPage">
+                    <!-- Right page content -->
+                </div>
+            </div>
+
+            <div class="book-controls">
+                <button class="book-nav-btn" id="bookPrevBtn" onclick="turnPage(-1)">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    Previous
+                </button>
+
+                <div class="book-progress-info">
+                    <div class="book-page-number" id="bookPageNumber">Page 1-2 of 12</div>
+                    <div class="book-progress-bar">
+                        <div class="book-progress-fill" id="bookProgressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <button class="book-nav-btn" id="bookNextBtn" onclick="turnPage(1)">
+                    Next
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Skills Learning System -->
+    <script>
+        // ===== COURSE DATABASE =====
+        const courseDatabase = {
+            "Tech Skills": [
+                {
+                    id: "tech-1",
+                    title: "Mastering JAWS and NVDA",
+                    description: "Learn advanced screen reader navigation for office work.",
+                    duration: "5 hrs",
+                    tags: ["Visual Disability Friendly"],
+                    category: "Tech Skills"
+                },
+                {
+                    id: "tech-2",
+                    title: "Web Accessibility Development",
+                    description: "Build inclusive websites following WCAG 2.1 guidelines.",
+                    duration: "8 hrs",
+                    tags: ["Technical", "Design"],
+                    category: "Tech Skills"
+                },
+                {
+                    id: "tech-3",
+                    title: "Assistive Technology Setup",
+                    description: "Configure and optimize assistive tools for workplace efficiency.",
+                    duration: "4 hrs",
+                    tags: ["Practical", "Tools"],
+                    category: "Tech Skills"
+                },
+                {
+                    id: "tech-4",
+                    title: "Keyboard Navigation Mastery",
+                    description: "Navigate computers efficiently without a mouse.",
+                    duration: "3 hrs",
+                    tags: ["Mobility Friendly", "Productivity"],
+                    category: "Tech Skills"
+                }
+            ],
+            "Soft Skills": [
+                {
+                    id: "soft-1",
+                    title: "Effective Email Communication",
+                    description: "Strategies for text-only professional interaction.",
+                    duration: "3 hrs",
+                    tags: ["Hearing Disability Friendly"],
+                    category: "Soft Skills"
+                },
+                {
+                    id: "soft-2",
+                    title: "Remote Work Best Practices",
+                    description: "Thrive in virtual workplaces with accessibility in mind.",
+                    duration: "4 hrs",
+                    tags: ["Professional Development"],
+                    category: "Soft Skills"
+                },
+                {
+                    id: "soft-3",
+                    title: "Self-Advocacy in the Workplace",
+                    description: "Communicate your needs confidently and professionally.",
+                    duration: "2 hrs",
+                    tags: ["Career Development"],
+                    category: "Soft Skills"
+                },
+                {
+                    id: "soft-4",
+                    title: "Time Management with ADHD/Autism",
+                    description: "Using structured digital tools and clear instructions.",
+                    duration: "4 hrs",
+                    tags: ["Cognitive Disability Friendly"],
+                    category: "Soft Skills"
+                }
+            ],
+            "Voice Command": [
+                {
+                    id: "voice-1",
+                    title: "Voice Control for Productivity",
+                    description: "Master speech recognition tools for efficient work.",
+                    duration: "5 hrs",
+                    tags: ["Mobility Friendly", "Hands-free"],
+                    category: "Voice Command"
+                },
+                {
+                    id: "voice-2",
+                    title: "Dragon NaturallySpeaking Mastery",
+                    description: "Advanced dictation techniques for professional documents.",
+                    duration: "6 hrs",
+                    tags: ["Professional", "Technical"],
+                    category: "Voice Command"
+                },
+                {
+                    id: "voice-3",
+                    title: "Voice Assistant Integration",
+                    description: "Use Alexa, Siri, and Google Assistant for workplace tasks.",
+                    duration: "3 hrs",
+                    tags: ["Practical", "Automation"],
+                    category: "Voice Command"
+                }
+            ],
+            "Mobility Tools": [
+                {
+                    id: "mobility-1",
+                    title: "Adaptive Keyboard & Mouse Setup",
+                    description: "Configure ergonomic and accessible input devices.",
+                    duration: "2 hrs",
+                    tags: ["Mobility Friendly", "Hardware"],
+                    category: "Mobility Tools"
+                },
+                {
+                    id: "mobility-2",
+                    title: "Switch Access Navigation",
+                    description: "Control devices using switches and adaptive controls.",
+                    duration: "4 hrs",
+                    tags: ["Advanced", "Mobility Friendly"],
+                    category: "Mobility Tools"
+                },
+                {
+                    id: "mobility-3",
+                    title: "Eye Tracking Technology",
+                    description: "Master eye-gaze systems for computer control.",
+                    duration: "5 hrs",
+                    tags: ["Cutting-edge", "Mobility Friendly"],
+                    category: "Mobility Tools"
+                }
+            ],
+            "Career Development": [
+                {
+                    id: "career-1",
+                    title: "Resume Writing for Accessibility",
+                    description: "Create compelling resumes that highlight your skills and accommodations.",
+                    duration: "3 hrs",
+                    tags: ["Career", "Professional Development"],
+                    category: "Career Development"
+                },
+                {
+                    id: "career-2",
+                    title: "Interview Skills & Disclosure",
+                    description: "Navigate interviews confidently and decide when to disclose disabilities.",
+                    duration: "4 hrs",
+                    tags: ["Career", "Communication"],
+                    category: "Career Development"
+                },
+                {
+                    id: "career-3",
+                    title: "LinkedIn Profile Optimization",
+                    description: "Build a professional online presence that attracts recruiters.",
+                    duration: "2 hrs",
+                    tags: ["Career", "Networking"],
+                    category: "Career Development"
+                },
+                {
+                    id: "career-4",
+                    title: "Job Search Strategies",
+                    description: "Find accessible job opportunities and navigate the application process.",
+                    duration: "5 hrs",
+                    tags: ["Career", "Strategy"],
+                    category: "Career Development"
+                }
+            ],
+            "Communication Skills": [
+                {
+                    id: "comm-1",
+                    title: "American Sign Language Basics",
+                    description: "Learn fundamental ASL for workplace communication.",
+                    duration: "6 hrs",
+                    tags: ["Hearing Disability Friendly", "Language"],
+                    category: "Communication Skills"
+                },
+                {
+                    id: "comm-2",
+                    title: "Visual Communication Tools",
+                    description: "Master diagrams, charts, and visual aids for presentations.",
+                    duration: "3 hrs",
+                    tags: ["Visual", "Presentation"],
+                    category: "Communication Skills"
+                },
+                {
+                    id: "comm-3",
+                    title: "Professional Writing Skills",
+                    description: "Craft clear, effective business communications and reports.",
+                    duration: "4 hrs",
+                    tags: ["Writing", "Professional"],
+                    category: "Communication Skills"
+                }
+            ],
+            "Digital Literacy": [
+                {
+                    id: "digital-1",
+                    title: "Computer Basics for Beginners",
+                    description: "Essential computer skills from file management to basic troubleshooting.",
+                    duration: "6 hrs",
+                    tags: ["Beginner", "Fundamentals"],
+                    category: "Digital Literacy"
+                },
+                {
+                    id: "digital-2",
+                    title: "Email & Calendar Management",
+                    description: "Organize your inbox and schedule efficiently with digital tools.",
+                    duration: "3 hrs",
+                    tags: ["Productivity", "Organization"],
+                    category: "Digital Literacy"
+                },
+                {
+                    id: "digital-3",
+                    title: "Cloud Storage & File Sharing",
+                    description: "Use Google Drive, OneDrive, and Dropbox for collaboration.",
+                    duration: "2 hrs",
+                    tags: ["Cloud", "Collaboration"],
+                    category: "Digital Literacy"
+                },
+                {
+                    id: "digital-4",
+                    title: "Online Meeting Platforms",
+                    description: "Master Zoom, Teams, and Google Meet with accessibility features.",
+                    duration: "4 hrs",
+                    tags: ["Remote Work", "Communication"],
+                    category: "Digital Literacy"
+                }
+            ],
+            "Workplace Rights": [
+                {
+                    id: "rights-1",
+                    title: "Understanding the ADA",
+                    description: "Know your rights under the Americans with Disabilities Act.",
+                    duration: "3 hrs",
+                    tags: ["Legal", "Rights"],
+                    category: "Workplace Rights"
+                },
+                {
+                    id: "rights-2",
+                    title: "Requesting Accommodations",
+                    description: "How to formally request and negotiate workplace accommodations.",
+                    duration: "2 hrs",
+                    tags: ["Advocacy", "Professional"],
+                    category: "Workplace Rights"
+                },
+                {
+                    id: "rights-3",
+                    title: "Your Rights as an Employee",
+                    description: "Understand employment protections and anti-discrimination laws.",
+                    duration: "4 hrs",
+                    tags: ["Legal", "Employment"],
+                    category: "Workplace Rights"
+                }
+            ]
+        };
+
+        // ===== BOOK CONTENT DATABASE =====
+        // Sample content for one course - can be expanded for all courses
+        const bookContent = {
+            "tech-1": [
+                { title: "Welcome", content: "<h2>Welcome to JAWS and NVDA Mastery</h2><p>Welcome to this comprehensive course on mastering screen readers! In this course, you'll learn advanced navigation techniques that will transform how you interact with computers and office applications.</p><p><strong>What You'll Learn:</strong></p><ul><li>Advanced keyboard shortcuts</li><li>Document navigation strategies</li><li>Web browsing techniques</li><li>Office productivity tips</li></ul>" },
+                { title: "Introduction to Screen Readers", content: "<h2>Introduction to Screen Readers</h2><p>Screen readers are assistive technology software that converts text and interface elements into speech or braille output.</p><h3>Popular Screen Readers</h3><p><strong>JAWS (Job Access With Speech)</strong> is one of the most widely used commercial screen readers, known for its powerful features and extensive customization options.</p><p><strong>NVDA (NonVisual Desktop Access)</strong> is a free, open-source alternative that has gained significant popularity due to its robust functionality and active community support.</p>" },
+                { title: "Basic Navigation", content: "<h2>Basic Navigation Techniques</h2><p>Mastering basic navigation is the foundation of efficient screen reader use.</p><h3>Essential Keyboard Shortcuts</h3><ul><li><strong>Arrow Keys:</strong> Navigate character by character (left/right) or line by line (up/down)</li><li><strong>Ctrl + Arrow Keys:</strong> Jump by word or paragraph</li><li><strong>Home/End:</strong> Move to beginning or end of line</li><li><strong>Ctrl + Home/End:</strong> Jump to document start or end</li></ul><p><em>Practice these shortcuts daily to build muscle memory!</em></p>" },
+                { title: "Document Navigation", content: "<h2>Advanced Document Navigation</h2><p>Efficient document navigation saves time and reduces frustration.</p><h3>Heading Navigation</h3><p>Use <strong>H</strong> to jump between headings, or combine with numbers (1-6) to jump to specific heading levels.</p><h3>List Navigation</h3><p>Press <strong>L</strong> to move between lists, and <strong>I</strong> to navigate list items.</p><h3>Table Navigation</h3><p>Use <strong>T</strong> for tables, then <strong>Ctrl + Alt + Arrow Keys</strong> to move between cells.</p>" },
+                { title: "Web Browsing", content: "<h2>Web Browsing with Screen Readers</h2><p>The web can be challenging, but with the right techniques, you'll navigate efficiently.</p><h3>Quick Navigation Keys</h3><ul><li><strong>H:</strong> Headings</li><li><strong>K:</strong> Links</li><li><strong>F:</strong> Form fields</li><li><strong>B:</strong> Buttons</li><li><strong>E:</strong> Edit fields</li></ul><p>Combine with <strong>Shift</strong> to navigate backwards!</p>" },
+                { title: "Forms and Input", content: "<h2>Working with Forms</h2><p>Forms are essential for online interaction. Here's how to handle them efficiently.</p><h3>Form Mode</h3><p>JAWS and NVDA automatically enter <em>Forms Mode</em> when you focus on a form field. In this mode, most keys type into the field rather than navigate.</p><h3>Exiting Form Mode</h3><p>Press <strong>Numpad Plus</strong> (JAWS) or <strong>NVDA + Space</strong> to toggle between browse and focus modes.</p>" },
+                { title: "Office Applications", content: "<h2>Screen Readers in Office Apps</h2><p>Microsoft Office and similar applications have excellent screen reader support.</p><h3>Word Processing Tips</h3><ul><li>Use <strong>Ctrl + Down Arrow</strong> to read by paragraph</li><li>Press <strong>Insert + Down Arrow</strong> to read from cursor to end</li><li>Use <strong>Insert + F7</strong> to list all links in document</li></ul><h3>Spreadsheet Navigation</h3><p>In Excel, use <strong>Ctrl + Arrow Keys</strong> to jump to the edge of data regions.</p>" },
+                { title: "Customization", content: "<h2>Customizing Your Screen Reader</h2><p>Both JAWS and NVDA offer extensive customization options.</p><h3>Speech Settings</h3><p>Adjust speech rate, pitch, and volume to your preference. Most users find faster speech rates more efficient once they're comfortable.</p><h3>Verbosity Levels</h3><p>Control how much information the screen reader announces. Start with higher verbosity and reduce as you gain experience.</p>" },
+                { title: "Troubleshooting", content: "<h2>Common Issues and Solutions</h2><p>Even experienced users encounter challenges. Here are common issues and fixes.</p><h3>Screen Reader Not Speaking</h3><ul><li>Check volume and mute settings</li><li>Verify the correct audio output device is selected</li><li>Restart the screen reader application</li></ul><h3>Unexpected Behavior</h3><p>Try resetting to default settings or updating to the latest version.</p>" },
+                { title: "Best Practices", content: "<h2>Best Practices for Efficiency</h2><p>These tips will help you work more efficiently.</p><h3>Learn Keyboard Shortcuts</h3><p>Invest time in learning shortcuts - they pay dividends in productivity.</p><h3>Use Virtual Buffers</h3><p>Take advantage of virtual buffers for quick scanning of web pages and documents.</p><h3>Stay Updated</h3><p>Keep your screen reader updated for the latest features and compatibility improvements.</p>" },
+                { title: "Resources", content: "<h2>Additional Resources</h2><p>Continue your learning journey with these resources.</p><h3>Online Communities</h3><ul><li>JAWS Users Mailing List</li><li>NVDA Community Forum</li><li>Reddit r/Blind community</li></ul><h3>Training Materials</h3><p>Freedom Scientific and NV Access offer official training materials and webinars.</p>" },
+                { title: "Congratulations!", content: "<h2>Course Complete!</h2><p>Congratulations on completing the JAWS and NVDA Mastery course!</p><p>You've learned:</p><ul><li>✓ Essential navigation techniques</li><li>✓ Advanced keyboard shortcuts</li><li>✓ Web browsing strategies</li><li>✓ Office application tips</li><li>✓ Customization options</li></ul><p><strong>Next Steps:</strong> Practice daily, join online communities, and consider advanced courses in specific applications.</p><p><em>Keep learning and stay empowered!</em></p>" }
+            ],
+            // Default content for courses without specific content
+            "default": [
+                { title: "Welcome", content: "<h2>Welcome to This Course</h2><p>Welcome! This course will provide you with valuable knowledge and practical skills.</p><p>Get ready to learn and grow!</p>" },
+                { title: "Introduction", content: "<h2>Introduction</h2><p>Let's begin by understanding the fundamentals and building a strong foundation.</p>" },
+                { title: "Core Concepts", content: "<h2>Core Concepts</h2><p>These are the essential principles you need to master.</p>" },
+                { title: "Practical Application", content: "<h2>Practical Application</h2><p>Now let's apply what you've learned to real-world scenarios.</p>" },
+                { title: "Advanced Techniques", content: "<h2>Advanced Techniques</h2><p>Take your skills to the next level with these advanced strategies.</p>" },
+                { title: "Best Practices", content: "<h2>Best Practices</h2><p>Follow these guidelines for optimal results.</p>" },
+                { title: "Common Challenges", content: "<h2>Common Challenges</h2><p>Learn how to overcome typical obstacles you may encounter.</p>" },
+                { title: "Tips and Tricks", content: "<h2>Tips and Tricks</h2><p>Expert insights to help you work more efficiently.</p>" },
+                { title: "Resources", content: "<h2>Additional Resources</h2><p>Explore these resources to continue your learning journey.</p>" },
+                { title: "Next Steps", content: "<h2>Next Steps</h2><p>Here's how to continue building on what you've learned.</p>" },
+                { title: "Summary", content: "<h2>Course Summary</h2><p>Let's review the key takeaways from this course.</p>" },
+                { title: "Congratulations!", content: "<h2>Course Complete!</h2><p>Congratulations on completing this course! You've gained valuable knowledge and skills.</p><p>Keep practicing and applying what you've learned!</p>" }
+            ]
+        };
+
+        // Book modal state
+        let currentBookCourseId = null;
+        let currentBookPage = 0;
+        let maxBookPageReached = 0;
+
+        // Open book modal
+        function openBookModal(courseId) {
+            currentBookCourseId = courseId;
+            const course = getCourseById(courseId);
+            if (!course) return;
+
+            // Load progress
+            const enrolledCourses = loadEnrolledCourses();
+            const enrolled = enrolledCourses.find(c => c.courseId === courseId);
+            if (enrolled && enrolled.maxPageReached !== undefined) {
+                maxBookPageReached = enrolled.maxPageReached;
+                currentBookPage = 0; // Always start from beginning
+            } else {
+                maxBookPageReached = 0;
+                currentBookPage = 0;
+            }
+
+            document.getElementById('bookCourseTitle').textContent = course.title;
+            document.getElementById('bookModal').classList.add('show');
+            renderBookPages();
+            lucide.createIcons();
+        }
+
+        // Close book modal
+        function closeBookModal() {
+            document.getElementById('bookModal').classList.remove('show');
+            // Save progress when closing
+            updateCourseProgress();
+        }
+
+        // Render current book pages
+        function renderBookPages() {
+            const content = bookContent[currentBookCourseId] || bookContent["default"];
+            const leftPage = document.getElementById('bookLeftPage');
+            const rightPage = document.getElementById('bookRightPage');
+
+            // Display two pages at a time
+            const leftIndex = currentBookPage;
+            const rightIndex = currentBookPage + 1;
+
+            leftPage.innerHTML = content[leftIndex] ? content[leftIndex].content : '<p>End of course</p>';
+            rightPage.innerHTML = content[rightIndex] ? content[rightIndex].content : '<p>End of course</p>';
+
+            // Update controls
+            const totalPages = content.length;
+            document.getElementById('bookPageNumber').textContent = `Page ${leftIndex + 1}-${Math.min(rightIndex + 1, totalPages)} of ${totalPages}`;
+
+            // Update navigation buttons
+            document.getElementById('bookPrevBtn').disabled = currentBookPage === 0;
+            document.getElementById('bookNextBtn').disabled = currentBookPage >= totalPages - 2;
+
+            // Update progress bar
+            updateBookProgress();
+        }
+
+        // Turn page
+        function turnPage(direction) {
+            const content = bookContent[currentBookCourseId] || bookContent["default"];
+            const newPage = currentBookPage + (direction * 2); // Move by 2 pages
+
+            if (newPage >= 0 && newPage < content.length) {
+                currentBookPage = newPage;
+
+                // Update max page reached (only forward)
+                if (currentBookPage > maxBookPageReached) {
+                    maxBookPageReached = currentBookPage;
+                    updateCourseProgress();
+                }
+
+                renderBookPages();
+                lucide.createIcons();
+            }
+        }
+
+        // Update book progress bar
+        function updateBookProgress() {
+            const content = bookContent[currentBookCourseId] || bookContent["default"];
+            // Calculate progress based on page pairs (since we show 2 pages at a time)
+            const totalPagePairs = Math.ceil(content.length / 2);
+            const currentPair = Math.floor(maxBookPageReached / 2) + 1;
+            const progress = Math.min(Math.round((currentPair / totalPagePairs) * 100), 100);
+            document.getElementById('bookProgressFill').style.width = progress + '%';
+        }
+
+        // Update course progress in enrolled courses
+        function updateCourseProgress() {
+            const enrolledCourses = loadEnrolledCourses();
+            const index = enrolledCourses.findIndex(c => c.courseId === currentBookCourseId);
+
+            if (index !== -1) {
+                const content = bookContent[currentBookCourseId] || bookContent["default"];
+                // Calculate progress based on page pairs
+                const totalPagePairs = Math.ceil(content.length / 2);
+                const currentPair = Math.floor(maxBookPageReached / 2) + 1;
+                const progress = Math.min(Math.round((currentPair / totalPagePairs) * 100), 100);
+
+                enrolledCourses[index].progress = progress;
+                enrolledCourses[index].maxPageReached = maxBookPageReached;
+                enrolledCourses[index].completed = progress >= 100;
+
+                saveEnrolledCourses(enrolledCourses);
+                displayEnrolledCourses();
+            }
+        }
+
+        // ===== LOCALSTORAGE MANAGEMENT =====
+        function loadEnrolledCourses() {
+            const stored = localStorage.getItem('enrolledCourses');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveEnrolledCourses(courses) {
+            localStorage.setItem('enrolledCourses', JSON.stringify(courses));
+        }
+
+        function getCourseById(courseId) {
+            for (const category in courseDatabase) {
+                const course = courseDatabase[category].find(c => c.id === courseId);
+                if (course) return course;
+            }
+            return null;
+        }
+
+        // ===== COURSE ENROLLMENT =====
+        function enrollInCourse(courseId) {
+            const enrolledCourses = loadEnrolledCourses();
+
+            // Check if already enrolled
+            if (enrolledCourses.find(c => c.courseId === courseId)) {
+                return false; // Already enrolled
+            }
+
+            // Add new enrollment
+            enrolledCourses.push({
+                courseId: courseId,
+                progress: 0,
+                enrolledDate: new Date().toISOString(),
+                completed: false
+            });
+
+            saveEnrolledCourses(enrolledCourses);
+            return true;
+        }
+
+        // ===== DROP COURSE FUNCTIONS =====
+        let pendingDropCourseId = null;
+
+        function dropCourse(courseId) {
+            const course = getCourseById(courseId);
+            if (!course) return;
+
+            pendingDropCourseId = courseId;
+
+            // Update confirmation message with course title
+            const message = document.getElementById('confirmationMessage');
+            message.textContent = `Are you sure you want to drop "${course.title}"? Your progress will be lost and this action cannot be undone.`;
+
+            // Show aesthetic confirmation dialog
+            document.getElementById('confirmationDialog').classList.add('show');
+            lucide.createIcons();
+        }
+
+        function closeConfirmation() {
+            document.getElementById('confirmationDialog').classList.remove('show');
+            pendingDropCourseId = null;
+        }
+
+        function confirmDropCourse() {
+            if (!pendingDropCourseId) return;
+
+            const enrolledCourses = loadEnrolledCourses();
+            const index = enrolledCourses.findIndex(c => c.courseId === pendingDropCourseId);
+
+            if (index !== -1) {
+                const course = getCourseById(pendingDropCourseId);
+                enrolledCourses.splice(index, 1);
+                saveEnrolledCourses(enrolledCourses);
+                displayEnrolledCourses();
+                displayRecommendedCourses();
+                closeConfirmation();
+                showSuccessModal(`Successfully dropped "${course.title}".`);
+            }
+
+            pendingDropCourseId = null;
+        }
+
+        // ===== UI DISPLAY FUNCTIONS =====
+        function displayEnrolledCourses() {
+            const enrolledCourses = loadEnrolledCourses();
+            const container = document.getElementById('enrolledCoursesList');
+            const section = document.getElementById('currentCoursesSection');
+
+            if (enrolledCourses.length === 0) {
+                section.style.display = 'none';
+                document.getElementById('enrolledCountText').textContent = 'No courses enrolled';
+                document.getElementById('overallPercentage').textContent = '0% Complete';
+                document.getElementById('overallProgress').style.width = '0%';
+                document.getElementById('overallProgressText').textContent = 'Track your learning journey across all enrolled courses.';
+                return;
+            }
+
+            section.style.display = 'block';
+            container.innerHTML = '';
+
+            // Calculate overall progress
+            const totalProgress = enrolledCourses.reduce((sum, c) => sum + c.progress, 0);
+            const avgProgress = Math.round(totalProgress / enrolledCourses.length);
+
+            // Update overall stats
+            document.getElementById('enrolledCountText').textContent = `${enrolledCourses.length} Course${enrolledCourses.length > 1 ? 's' : ''} Enrolled`;
+            document.getElementById('overallPercentage').textContent = `${avgProgress}% Complete`;
+            document.getElementById('overallProgress').style.width = `${avgProgress}%`;
+            document.getElementById('overallProgressText').textContent = `You have enrolled in ${enrolledCourses.length} course${enrolledCourses.length > 1 ? 's' : ''} and are making great progress!`;
+
+            // Display each enrolled course
+            enrolledCourses.forEach(enrolled => {
+                const course = getCourseById(enrolled.courseId);
+                if (!course) return;
+
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-white rounded-xl shadow-md border border-gray-200';
+
+                const statusBadge = enrolled.completed
+                    ? '<span class="bg-app-success/20 text-app-success py-1 px-3 rounded-full text-xs font-bold">Completed</span>'
+                    : '<span class="bg-app-accent/20 text-app-accent py-1 px-3 rounded-full text-xs font-bold">In Progress</span>';
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-base font-bold text-app-text flex-grow">${course.title}</h3>
+                        ${statusBadge}
+                    </div>
+                    <p class="text-xs text-app-subtext mb-2">${course.category} • ${course.duration}</p>
+                    
+                    <div class="progress-bar w-full mb-2">
+                        <div class="progress-fill" style="width: ${enrolled.progress}%;"></div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-app-success">${enrolled.progress}% Complete</span>
+                    </div>
+                    
+                    <div class="flex flex-col gap-2">
+                        ${!enrolled.completed ? `
+                            <button onclick="openBookModal('${enrolled.courseId}')" 
+                                class="w-full bg-app-accent text-white py-2 rounded-lg text-sm font-medium hover:bg-app-accent/90 transition">
+                                Continue Learning
+                            </button>
+                        ` : ''}
+                        <button onclick="dropCourse('${enrolled.courseId}')" 
+                            class="w-full bg-red-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition">
+                            Drop Course
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Simulate progress (for demo purposes - in real app, this would track actual completion)
+        function simulateProgress(courseId, currentProgress) {
+            const newProgress = Math.min(100, currentProgress + 15);
+            updateCourseProgress(courseId, newProgress);
+
+            if (newProgress >= 100) {
+                showSuccessModal('🎉 Congratulations! You have completed this course!');
+            }
+        }
+
+        // ===== CATEGORY MODAL =====
+        function openCategoryModal(category) {
+            const modal = document.getElementById('categoryModal');
+            const title = document.getElementById('modalCategoryTitle');
+            const coursesList = document.getElementById('modalCoursesList');
+
+            title.textContent = category;
+            coursesList.innerHTML = '';
+
+            const courses = courseDatabase[category] || [];
+            const enrolledCourses = loadEnrolledCourses();
+
+            courses.forEach(course => {
+                const isEnrolled = enrolledCourses.find(c => c.courseId === course.id);
+
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-gray-50 rounded-xl border border-gray-200';
+                card.innerHTML = `
+                    <h3 class="text-base font-bold text-app-text mb-1">${course.title}</h3>
+                    <p class="text-sm text-app-subtext mb-2">${course.description}</p>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        ${course.tags.map(tag => `
+                            <span class="bg-app-tag text-app-blue py-1 px-2 rounded-full text-xs font-medium">${tag}</span>
+                        `).join('')}
+                        <span class="bg-app-tag text-app-blue py-1 px-2 rounded-full text-xs font-medium">${course.duration}</span>
+                    </div>
+                    ${isEnrolled
+                        ? '<button class="w-full bg-gray-300 text-gray-600 py-2 rounded-lg text-sm font-medium cursor-not-allowed" disabled>Already Enrolled</button>'
+                        : `<button onclick="takeCourse('${course.id}')" class="w-full bg-app-blue text-white py-2 rounded-lg text-sm font-medium hover:bg-app-blue/90 transition">Take Course</button>`
+                    }
+                `;
+                coursesList.appendChild(card);
+            });
+
+            modal.classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closeCategoryModal() {
+            const modal = document.getElementById('categoryModal');
+            modal.classList.remove('active');
+        }
+
+        function takeCourse(courseId) {
+            const success = enrollInCourse(courseId);
+            if (success) {
+                displayEnrolledCourses();
+                displayRecommendedCourses();
+                closeCategoryModal();
+                const course = getCourseById(courseId);
+                showSuccessModal(`Successfully enrolled in "${course.title}"! Start learning now.`);
+            }
+        }
+
+        // Show success notification (matching community page)
+        function showSuccessModal(message) {
+            document.getElementById('notificationMessage').textContent = message;
+            document.getElementById('successNotification').classList.add('show');
+            lucide.createIcons();
+
+            // Auto-close after 3 seconds
+            setTimeout(() => {
+                closeNotification();
+            }, 3000);
+        }
+
+        // Close notification
+        function closeNotification() {
+            document.getElementById('successNotification').classList.remove('show');
+        }
+
+        // ===== RECOMMENDED COURSES =====
+        function displayRecommendedCourses() {
+            const container = document.getElementById('recommendedCoursesList');
+            const enrolledCourses = loadEnrolledCourses();
+            const enrolledIds = enrolledCourses.map(c => c.courseId);
+
+            // Get all courses
+            const allCourses = [];
+            for (const category in courseDatabase) {
+                courseDatabase[category].forEach(course => {
+                    if (!enrolledIds.includes(course.id)) {
+                        allCourses.push(course);
+                    }
+                });
+            }
+
+            // Shuffle and pick 3 random courses
+            const shuffled = allCourses.sort(() => 0.5 - Math.random());
+            const recommended = shuffled.slice(0, 3);
+
+            container.innerHTML = '';
+
+            if (recommended.length === 0) {
+                container.innerHTML = '<p class="text-center text-app-subtext py-4">You have enrolled in all available courses! 🎉</p>';
+                return;
+            }
+
+            recommended.forEach(course => {
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-white rounded-xl shadow-lg border border-gray-200';
+                card.innerHTML = `
+                    <h3 class="text-lg font-bold text-app-text mb-1">${course.title}</h3>
+                    <p class="text-sm text-app-subtext mb-2">${course.description}</p>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        ${course.tags.map(tag => `
+                            <span class="bg-app-tag text-app-blue py-1 px-2 rounded-full text-xs font-medium">${tag}</span>
+                        `).join('')}
+                        <span class="bg-app-tag text-app-blue py-1 px-2 rounded-full text-xs font-medium">${course.duration}</span>
+                    </div>
+                    <button onclick="takeCourse('${course.id}')" class="w-full bg-app-blue text-white py-2 rounded-lg text-sm font-medium hover:bg-app-blue/90 transition">
+                        Take Course
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ===== INITIALIZATION =====
+        lucide.createIcons();
+
+        // Ensure interactive elements have tabindex=0 for keyboard navigation/voice control
+        document.querySelectorAll('button, a').forEach(el => {
+            if (el.getAttribute('tabindex') === null) {
+                el.setAttribute('tabindex', '0');
+            }
+        });
+
+        // Load and display enrolled courses and recommendations on page load
+        displayEnrolledCourses();
+        displayRecommendedCourses();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,57 @@
+
+    <!-- EDIT PROFILE MODAL -->
+    <div id="editProfileModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center"
+        role="dialog" aria-labelledby="editProfileTitle" aria-modal="true">
+        <div class="relative bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                <h2 id="editProfileTitle" class="text-2xl font-bold text-app-text">Edit Profile</h2>
+                <button onclick="closeEditModal()" class="text-app-subtext hover:text-app-text"
+                    aria-label="Close modal">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form id="editProfileForm" class="p-6 space-y-4">
+                <div>
+                    <label for="editName" class="block text-sm font-medium text-app-text mb-1">Full Name</label>
+                    <input type="text" id="editName" name="name" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-app-blue focus:border-app-blue">
+                </div>
+
+                <div>
+                    <label for="editEmail" class="block text-sm font-medium text-app-text mb-1">Email</label>
+                    <input type="email" id="editEmail" name="email" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-app-blue focus:border-app-blue">
+                </div>
+
+                <div>
+                    <label for="editPhone" class="block text-sm font-medium text-app-text mb-1">Phone</label>
+                    <input type="tel" id="editPhone" name="phone" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-app-blue focus:border-app-blue">
+                </div>
+
+                <div>
+                    <label for="editLocation" class="block text-sm font-medium text-app-text mb-1">Location</label>
+                    <input type="text" id="editLocation" name="location" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-app-blue focus:border-app-blue">
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeEditModal()"
+                        class="px-4 py-2 text-app-subtext hover:text-app-text border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-app-blue text-white rounded-lg hover:bg-blue-600">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- END EDIT PROFILE MODAL -->
+

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors (Fixed syntax) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#2563EB', // The deep blue main color
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-error': '#EF4444',
+                        'app-success': '#10B981',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'], // Correct JavaScript array syntax
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Ensures the phone screen is centered on the desktop view */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Modal specific styles */
+        .modal-overlay {
+            z-index: 50;
+        }
+
+        .modal-content {
+            z-index: 60;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Screen Wrapper (Responsive container) -->
+    <div
+        class="max-w-md w-full bg-app-light-gray shadow-2xl rounded-3xl overflow-hidden flex flex-col h-[95vh] md:h-[90vh] relative phone-frame">
+
+        <!-- Header (Blue background) -->
+        <header class="p-8 pb-4 flex flex-col justify-center text-center bg-app-blue text-white relative">
+
+            <!-- Back Button -->
+            <a href="intro.html" aria-label="Go back to Introduction"
+                class="absolute top-6 left-6 p-2 rounded-full bg-white/20 hover:bg-white/30 transition">
+                <i data-lucide="chevron-left" class="w-5 h-5 text-white"></i>
+            </a>
+
+            <i data-lucide="unlock" class="w-12 h-12 text-white mb-3 mx-auto mt-2"></i>
+            <h1 class="text-3xl font-extrabold leading-snug">
+                Welcome Back
+            </h1>
+            <p class="mt-1 text-white/75 text-lg font-medium">
+                Log in to continue your journey.
+            </p>
+        </header>
+
+        <!-- Main Content Area: Sign In Form -->
+        <main class="flex-grow overflow-y-auto p-8 pt-6 space-y-6">
+
+            <form id="signInForm" class="space-y-5">
+
+                <!-- Email Field -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-app-text mb-1 text-left">Email
+                        Address</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required aria-required="true">
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="password"
+                        class="block text-sm font-medium text-app-text mb-1 text-left">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password"
+                        class="w-full p-3 border border-gray-300 rounded-xl focus:ring-app-blue focus:border-app-blue"
+                        required aria-required="true">
+                </div>
+
+                <!-- Forgot Password Link -->
+                <div class="text-right text-sm">
+                    <a href="#" class="text-app-blue hover:underline font-medium">Forgot Password?</a>
+                </div>
+
+                <!-- Sign In Button (Primary Action) -->
+                <div class="w-full pt-4">
+                    <button type="submit"
+                        class="w-full bg-app-blue text-white font-bold py-4 px-4 rounded-xl shadow-lg transform transition duration-150 ease-in-out hover:bg-app-blue/90 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-app-blue/50">
+                        SIGN IN
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- Link to Sign Up -->
+            <div class="text-center pt-4">
+                <p class="text-sm text-app-subtext">
+                    Don't have an account?
+                    <a href="signup_page.html" class="text-app-blue font-semibold hover:underline">Sign Up</a>
+                </p>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- MODAL POP-UP STRUCTURE -->
+    <div id="statusModal" class="hidden fixed inset-0 items-center justify-center modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="modalTitle">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-gray-900 opacity-60"></div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm modal-content">
+            <div id="modalIconContainer" class="flex justify-center mb-4">
+                <!-- Icon will be inserted here -->
+            </div>
+            <h2 id="modalTitle" class="text-xl font-bold text-center mb-2 text-app-text"></h2>
+            <p id="modalMessage" class="text-sm text-app-subtext text-center mb-6"></p>
+            <button onclick="closeModal()"
+                class="w-full bg-app-blue text-white font-bold py-3 rounded-xl hover:bg-app-blue/90 transition">
+                Close
+            </button>
+        </div>
+    </div>
+    <!-- END MODAL POP-UP STRUCTURE -->
+
+
+    <!-- Initialize Lucide Icons and JavaScript Logic -->
+    <script>
+        lucide.createIcons();
+
+        const form = document.getElementById('signInForm');
+        const modal = document.getElementById('statusModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalIconContainer = document.getElementById('modalIconContainer');
+
+        // Helper function to show the custom modal
+        function showModal(isSuccess, title, message) {
+            const color = isSuccess ? 'text-app-success' : 'text-app-error';
+            const iconHtml = isSuccess
+                ? '<i data-lucide="check-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>'
+                : '<i data-lucide="x-circle" class="w-12 h-12 ' + color + ' stroke-[1.5]"></i>';
+
+            modalIconContainer.innerHTML = iconHtml;
+            lucide.createIcons();
+
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.querySelector('.phone-frame').setAttribute('aria-hidden', 'true');
+        }
+
+        // Helper function to close the custom modal
+        function closeModal() {
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            document.querySelector('.phone-frame').setAttribute('aria-hidden', 'false');
+        }
+
+        // Form submission handler
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            // --- Validation Logic ---
+            let errorMessage = '';
+
+            if (!email || !password) {
+                errorMessage = 'Please enter both your email and password.';
+            } else if (!email.match(/^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/)) {
+                errorMessage = 'Please enter a valid email address.';
+            }
+            // In a real app, you would validate credentials here (e.g., via Firestore/Auth)
+
+            if (errorMessage) {
+                showModal(false, 'Sign In Failed', errorMessage);
+            } else {
+                // If validation passes (Simulated Success Scenario)
+                showModal(true, 'Sign In Successful', 'You are now logged in. Redirecting to dashboard...');
+
+                // Redirect to mainpage.html upon success
+                setTimeout(() => { window.location.href = 'mainpage.html'; }, 1500);
+            }
+        });
+    </script>
+
+</body>
+
+</html>

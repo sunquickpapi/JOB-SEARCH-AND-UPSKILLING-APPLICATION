@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobSeek Notifications</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-blue': '#0072B2', // Blue (Colorblind-friendly)
+                        'app-light-gray': '#F5F7FA',
+                        'app-text': '#1F2937',
+                        'app-subtext': '#6B7280',
+                        'app-accent': '#D55E00', // Orange-Red (Colorblind-friendly primary accent)
+                        'app-success': '#009E73', // Green (Colorblind-friendly success)
+                        'app-error': '#CC79A7',  // Magenta/Pink (Colorblind-friendly error)
+                        'app-tag': '#E1ECF4', // Light blue tag background
+                        'app-red': '#EF4444', // Red for clear button/alerts
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Load Accessibility Module -->
+    <link rel="stylesheet" href="accessibility-highcontrast.css">
+    <script src="accessibility.js"></script>
+    <style>
+        /* Responsive body layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            background-color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Responsive container - adapts to all screen sizes */
+        .phone-frame {
+            width: 100%;
+            min-height: 100vh;
+            max-width: 100%;
+            background-color: #F5F7FA;
+            position: relative;
+        }
+
+        /* Tablet and up: constrain width for better readability */
+        @media (min-width: 768px) {
+            body {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .phone-frame {
+                max-width: 768px;
+                min-height: auto;
+                border-radius: 1.5rem;
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+
+        /* Desktop: wider layout */
+        @media (min-width: 1024px) {
+            .phone-frame {
+                max-width: 1200px;
+            }
+        }
+
+        .large-text {
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+
+        [data-lucide] {
+            stroke-width: 3;
+        }
+
+        /* Ensures the scroll area stops above the footer */
+        .content-scroll {
+            padding-bottom: 72px;
+            /* Matches footer height + spacing */
+        }
+
+        /* Notification Item Style */
+        .notification-item.unread {
+            background-color: #F5F7FA;
+            border-left: 3px solid var(--tw-colors-app-accent);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Screen Wrapper (Simulates the phone frame/card) -->
+    <div class="phone-frame bg-app-light-gray shadow-2xl rounded-3xl overflow-hidden flex flex-col" id="appFrame">
+
+        <!-- I. Top Navigation Bar -->
+        <header
+            class="p-4 flex items-center justify-start bg-white shadow-sm border-b border-gray-100 flex-shrink-0 z-10"
+            role="banner">
+            <!-- Back Button (Redirects to Dashboard) -->
+            <a href="mainpage.html" aria-label="Go back to Dashboard"
+                class="p-2 rounded-full hover:bg-gray-100 transition" tabindex="0">
+                <i data-lucide="chevron-left" class="w-6 h-6 text-app-text"></i>
+            </a>
+            <h1 class="text-xl font-bold text-app-text flex-grow text-center mr-8">Notifications</h1>
+        </header>
+
+
+        <!-- ARIA Live Region for Screen Reader Announcements -->
+        <div id="ariaLiveRegion" role="status" aria-live="polite" aria-atomic="true" class="sr-only" style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;"></div>
+        <!-- Main Content Area (Scrollable Notifications) -->
+        <main class="flex-grow overflow-y-auto content-scroll" role="main">
+
+            <!-- Actions Section -->
+            <div class="p-4 flex justify-between space-x-2 border-b border-gray-100 bg-white sticky top-0 z-10">
+                <button
+                    class="flex-1 py-2 rounded-xl text-sm font-medium text-app-blue bg-app-light-gray hover:bg-gray-200 transition"
+                    onclick="markAllAsRead()">
+                    Mark All as Read
+                </button>
+                <button
+                    class="flex-1 py-2 rounded-xl text-sm font-medium text-app-red bg-app-light-gray hover:bg-gray-200 transition"
+                    onclick="clearAllNotifications()">
+                    Clear All
+                </button>
+            </div>
+
+            <!-- Notification List Container -->
+            <div id="notificationList" class="flex-grow">
+                <!-- Notifications loaded here by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyNotificationState" class="p-10 text-center text-app-subtext hidden">
+                <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-3" aria-hidden="true"></i>
+                <p class="large-text font-medium">You're all caught up!</p>
+                <p class="text-sm">No new alerts regarding jobs or community activity.</p>
+            </div>
+        </main>
+
+
+    </div>
+
+    <!-- Initialize Lucide Icons and JavaScript Logic -->
+    <script>
+        lucide.createIcons();
+
+        // --- Dummy Notification Data ---
+        const DUMMY_NOTIFICATIONS = [
+            { id: 1, message: 'New job matched your Mobility profile: Remote Data Entry Specialist at Acme Solutions', status: 'unread', time: '10 min ago' },
+            { id: 2, message: 'Your application for QA Tester was viewed by the hiring manager', status: 'unread', time: '1 hour ago' },
+            { id: 3, message: 'Interview invitation: Customer Service Representative at Global Support Inc.', status: 'unread', time: '2 hours ago' },
+            { id: 4, message: 'Application status updated: Software Developer position moved to "Under Review"', status: 'unread', time: '5 hours ago' },
+            { id: 5, message: 'Course "Mastering Screen Readers" 50% complete. Keep up the great work!', status: 'read', time: 'Yesterday' },
+            { id: 6, message: 'New accessible job posting: Text-Based Customer Support at ChatServe', status: 'read', time: 'Yesterday' },
+            { id: 7, message: 'Community forum activity in Hearing Support: 3 new replies to your post', status: 'unread', time: '2 days ago' },
+            { id: 8, message: 'Reminder: Complete your profile to get better job recommendations', status: 'read', time: '3 days ago' },
+            { id: 9, message: 'New skill course available: "Introduction to Adaptive Technologies"', status: 'read', time: '4 days ago' },
+            { id: 10, message: 'Your saved job "Junior Web Developer" application deadline is in 3 days', status: 'unread', time: '5 days ago' },
+        ];
+
+        // --- Notification Functions ---
+
+        function getNotifications() {
+            // Check localStorage first
+            const data = localStorage.getItem('jobseekNotifications');
+
+            // If data exists, parse it. Otherwise, use DUMMY_NOTIFICATIONS for initial load.
+            if (data) {
+                return JSON.parse(data);
+            }
+
+            // Initialize localStorage with dummy data if it doesn't exist
+            saveNotifications(DUMMY_NOTIFICATIONS);
+            return DUMMY_NOTIFICATIONS;
+        }
+
+        function saveNotifications(notifications) {
+            localStorage.setItem('jobseekNotifications', JSON.stringify(notifications));
+        }
+
+        function renderNotifications() {
+            const notifications = getNotifications();
+            const list = document.getElementById('notificationList');
+            const emptyState = document.getElementById('emptyNotificationState');
+
+            list.innerHTML = '';
+
+            // Clear the list if the page is dedicated to notifications
+
+            if (notifications.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+
+                notifications.forEach(notif => {
+                    const item = document.createElement('div');
+                    // Notification item structure mirrors the sidebar list
+                    item.className = `p-4 border-b border-gray-100 cursor-pointer transition hover:bg-gray-100 ${notif.status === 'unread' ? 'notification-item unread' : 'notification-item'}`;
+                    item.innerHTML = `
+                        <p class="font-medium text-sm text-app-text">${notif.message}</p>
+                        <p class="text-xs text-app-subtext mt-1">${notif.time}</p>
+                    `;
+                    list.appendChild(item);
+                });
+            }
+
+            // Note: Since this is a dedicated page, we don't need the header badge logic here.
+            lucide.createIcons();
+        }
+
+        function markAllAsRead() {
+            let notifications = getNotifications();
+            // This entire function is now simpler as it only lives on the notifications page
+            notifications = notifications.map(notif => ({ ...notif, status: 'read' }));
+            saveNotifications(notifications);
+            renderNotifications(); // Rerender to remove unread styling
+        }
+
+        function clearAllNotifications() {
+            saveNotifications([]);
+            renderNotifications(); // Rerender to show empty state
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNotifications();
+        });
+
+        // Ensure interactive elements have tabindex=0 for keyboard navigation/voice control
+        document.querySelectorAll('a, button').forEach(el => {
+            if (el.getAttribute('tabindex') === null) {
+                el.setAttribute('tabindex', '0');
+            }
+        });
+    </script>
+
+</body>
+
+</html>
